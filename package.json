@@ -20,7 +20,7 @@
     "submit": "tsx scripts/submit.ts"
   },
   "dependencies": {
-    "tldts": "^7.4.19",
+    "tldts": "^7.5.5",
     "yaml": "^2.5.0"
   },
   "devDependencies": {
