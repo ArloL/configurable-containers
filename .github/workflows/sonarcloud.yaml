@@ -47,7 +47,7 @@ jobs:
     - # L1-L3 only, seconds, no browser. The scan step imports the lcov this writes; without
       # this step the analysis still succeeds and reports the project at 0% covered.
       run: npm run test:coverage
-    - uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+    - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         # The action targets SonarQube Server by default. Cloud needs the host named
