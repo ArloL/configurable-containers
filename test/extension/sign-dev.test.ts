@@ -36,6 +36,8 @@ describe("signArgs", () => {
       // run was against the wrong instant and could not match.
       "--amo-metadata",
       "meta.json",
+      "--approval-timeout",
+      "3600000",
     ]);
   });
 });
