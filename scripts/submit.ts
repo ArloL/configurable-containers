@@ -6,10 +6,10 @@
 // forwarded, so the workflow's --upload-source-code still reaches web-ext.
 //
 // Run: VERSION=<version> BUILD_TIMESTAMP=<stamp> npm run submit
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as path from "node:path";
 import { writeAmoMetadata } from "./amo-metadata";
+import { runWebExt } from "./amo-failure";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_EXT = path.resolve(HERE, "../node_modules/.bin/web-ext");
@@ -30,7 +30,7 @@ export function submitArgs(metadataPath: string, extra: readonly string[]): stri
   ];
 }
 
-function main() {
+async function main() {
   for (const name of ["WEB_EXT_API_KEY", "WEB_EXT_API_SECRET", "VERSION", "BUILD_TIMESTAMP"]) {
     if (!process.env[name]?.trim()) throw new Error(`${name} is not set`);
   }
@@ -41,16 +41,14 @@ function main() {
     channel: "listed",
   });
 
-  const res = spawnSync(WEB_EXT, submitArgs(metadata, process.argv.slice(2)), { stdio: "inherit" });
-  if (res.status !== 0) process.exit(res.status ?? 1);
+  const status = await runWebExt(WEB_EXT, submitArgs(metadata, process.argv.slice(2)));
+  if (status !== 0) process.exit(status);
 }
 
 // The argv guard keeps an import from uploading anything.
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  try {
-    main();
-  } catch (err) {
+  main().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
-  }
+  });
 }
