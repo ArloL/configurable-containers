@@ -80,6 +80,13 @@ jobs:
     name: Publish unlisted dev build
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # AMO throttles bursts: every throttle seen followed pushes seconds apart, each
+    # uploading at once. One upload at a time; a newer pending run replaces an older
+    # one, since the dev channel only wants the latest. Not shared with release.yaml,
+    # whose pending run must never be replaced by a dev build.
+    concurrency:
+      group: amo-dev-upload
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: mozilla
     permissions:
