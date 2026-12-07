@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import * as path from "node:path";
 import { DEV_ID, DEV_NAME, DEV_UPDATE_URL, packageExtension } from "./package";
 import { writeAmoMetadata } from "./amo-metadata";
+import { runWebExt } from "./amo-failure";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
@@ -112,10 +113,8 @@ async function main() {
 
   rmSync(SIGNED_DIR, { recursive: true, force: true });
 
-  const res = spawnSync(WEB_EXT, signArgs(stageDir, SIGNED_DIR, sourceArchive, metadata), {
-    stdio: "inherit",
-  });
-  if (res.status !== 0) process.exit(res.status ?? 1);
+  const status = await runWebExt(WEB_EXT, signArgs(stageDir, SIGNED_DIR, sourceArchive, metadata));
+  if (status !== 0) process.exit(status);
 
   const signed = readdirSync(SIGNED_DIR).filter((f) => f.endsWith(".xpi"));
   if (signed.length !== 1) {

@@ -18,6 +18,13 @@ shaped the way they are.
   shows them unset. `sign:dev` takes its version from `VERSION`; to exercise only the
   build half, call `packageExtension` with the dev id. Both now also require
   `BUILD_TIMESTAMP`, because the reviewer notes they upload name it.
+- **A red upload is either a THROTTLE or a BLOCK, and only one heals itself.** AMO throttles
+  per account (seen: 9 s to 15 h), and it 403s every upload until the account accepts revised
+  terms — which went unnoticed for a week, read as a throttle. `scripts/amo-failure.ts` names
+  which in a run-summary annotation; an unrecognised failure gets none, so read the log. It
+  waits out a throttle of up to 15 min, but only one that hit before AMO created the version:
+  web-ext attaches the source AFTER, and a retry then re-submits a spent version number. A
+  re-run is always safe, because calver-tag-action pushes a fresh tag per run.
 - **The AMO listing is PUSHED BY THE UPLOAD, so editing it in the Developer Hub is undone
   by the next release.** The copy is `amo/{summary.txt,description.md,reviewer-notes.txt}`;
   `scripts/amo-metadata.ts` fills its `{{version}}`/`{{timestamp}}`/`{{package_args}}`
