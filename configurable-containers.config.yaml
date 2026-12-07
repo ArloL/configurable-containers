@@ -44,6 +44,7 @@ rules:
     - id.atlassian.com
     - id.bund.de
     - login.live.com
+    - login.ibm.com
     - login.microsoftonline.com
     - login.salesforce.com
     - login.yahoo.com
@@ -73,6 +74,7 @@ rules:
     - js.live.kustom.co
     - mollie.com
     - mollie.nl
+    - computop-paygate.com
     inherit: true
 
   # Link shims: transient hops that exist only to bounce you somewhere else. Not
@@ -133,22 +135,33 @@ rules:
   # Two eligible containers, no `default:` — so this one asks every time.
   - match:
     - outlook.cloud.microsoft
+    - outlook.office.com
     - azure.com
     open: [Haeger, HSP]
+  - match:
+    - claude.ai
+    - claude.com
+    open:
+    - claude.ai
+    - Haeger
 
   # Auto-named: container name = the matched host (first host when `match` is a list).
   - match: "adventofcode.com"
   - match: "airbnb.de"
   - match: backblaze.com
+  - match: cloudflare.com
+  - match: commoncog.com
   - match: "bahn.de"
   - match: "bandcamp.com"
   - match: "beatport.com"
+  - match: breezy.k5d.de
   - match: bitwarden.com
   - match: "booking.com"
   - match: docker.com
   - match: "eatthismuch.com"
   - match: "feedly.com"
   - match: "followupthen.com"
+  - match: growify.app
   - match: "hetzner.com"
   - match: "immobilienscout24.de"
   - match: "kagi.com"
@@ -162,6 +175,36 @@ rules:
   - match: "overcast.fm"
   - match: scouter.de
   - match: "songkick.com"
+  - match: sonarcloud.io
+  - match: "splitwise.com"
+  - match: "spotify.com"
+  - match: "taste.io"
+  - match: "tensorx.ai"
+  - match: "thestorygraph.com"
+  - match: "tldraw.com"
+  - match: "tmclub.eu"
+  - match: "tradersplace.de"
+  - match: "trello.com"
+  - match: "typst.app"
+  - match: "whatsapp.com"
+  - match: "wohnsinn.com"
+  - match: "wolt.com"
+  - match: "zeldadungeon.net"
+  - match: momo.abo-kiste.com
+
+  # Multi-host, auto-named after the first host (order chosen so the first host
+  # is the name we want; later hosts are additional matchers only).
+  - match: [discord.com, discord.gg]          # -> "discord.com"
+  - match: [github.com, github.dev, vscode.dev]
+  - match: [gls.de, gls-online-filiale.de]    # -> "gls.de"
+  - match: [notion.com, notion.so]            # -> "notion.com"
+  - match: [openai.com, chatgpt.com]          # -> "openai.com"
+  - match: [paypal.com, py.pl]                # -> "paypal.com"
+  - match: [wikipedia.org, wikimedia.org]     # -> "wikipedia.org"
+  - match: [yahoo.com, yahooinc.com]          # -> "yahoo.com"
+  - match: [ikea.com, ikea.de]
+  - match: [eventbrite.com, eventbrite.de]
+
   - match: soundcloud.com
     scripts:
       # Never start an "Autoplay station" when the queue runs out. The toggle is the
@@ -224,36 +267,6 @@ rules:
               state("hooked");
             }, 100);
           })();
-  - match: sonarcloud.io
-  - match: "splitwise.com"
-  - match: "spotify.com"
-  - match: "taste.io"
-  - match: "tensorx.ai"
-  - match: "thestorygraph.com"
-  - match: "tldraw.com"
-  - match: "tmclub.eu"
-  - match: "tradersplace.de"
-  - match: "trello.com"
-  - match: "typst.app"
-  - match: "whatsapp.com"
-  - match: "wohnsinn.com"
-  - match: "wolt.com"
-  - match: "zeldadungeon.net"
-  - match: momo.abo-kiste.com
-
-  # Multi-host, auto-named after the first host (order chosen so the first host
-  # is the name we want; later hosts are additional matchers only).
-  - match: [claude.ai, claude.com]            # -> "claude.ai"
-  - match: [discord.com, discord.gg]          # -> "discord.com"
-  - match: [github.com, github.dev, vscode.dev]
-  - match: [gls.de, gls-online-filiale.de]    # -> "gls.de"
-  - match: [notion.com, notion.so]            # -> "notion.com"
-  - match: [openai.com, chatgpt.com]          # -> "openai.com"
-  - match: [paypal.com, py.pl]                # -> "paypal.com"
-  - match: [wikipedia.org, wikimedia.org]     # -> "wikipedia.org"
-  - match: [yahoo.com, yahooinc.com]          # -> "yahoo.com"
-  - match: [ikea.com, ikea.de]
-  - match: [eventbrite.com, eventbrite.de]
 
 
   # Disposable + overlays: `open: Temporary` (reuse the current throwaway only within
@@ -263,7 +276,7 @@ rules:
     open: Temporary
     cookies:
       - { name: wide, url: "https://www.youtube.com/", value: "1" }
-      - { name: SOCS, url: "https://www.youtube.com/", value: "CAESEwgDEgk4MzE1NjQ2OTUaAmVuIAEaBgiAv9TIBg", secure: true, sameSite: lax }
+      - { name: SOCS, url: "https://www.youtube.com/", value: "CAISFwgDEgoxMDMwMDY5NjA4GgVlbi1HQiABGgYIgNat2AY", secure: true, sameSite: lax }
     scripts:
       - at: document_start
         run: "localStorage.setItem('yt-player-sticky-caption', JSON.stringify({data:'false',expiration:Date.now()+2592000000,creation:Date.now()}));"
@@ -394,6 +407,9 @@ rules:
 # Order-significant, first-match wins; a URL resolves to at most one group. Groups
 # never route and never override a rule.
 groups:
+  -
+    - dhl.com
+    - dhl.de
   - [oracle.com, oraclecloud.com, identity.oraclecloud.com]
   - [check24.de, check24.com]
   - [conrad.de, conrad.com]
