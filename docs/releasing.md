@@ -135,8 +135,9 @@ shaped the way they are.
   `NeedsHumanReview` only for a version *already pending rejection*
   (`Version.flag_if_sources_were_provided`), and none of `AutoApprovalSummary`'s checks
   reads it — it is a reviewer *queue flag*, not an auto-approval blocker. web-ext PATCHes
-  the source on after creating the version, then polls for `public` with a 15-minute
-  timeout, which is the thing that would break if that were ever to change.
+  the source on after creating the version, then polls for `public` — for 60 minutes,
+  `signArgs`' `--approval-timeout`, since web-ext's own 15 ran out on four auto-approved
+  uploads in a row on 2026-12-07. A timeout leaves a signed version on AMO with no release.
 - **What is NOT symmetric is the add-on itself, and it cannot be.** A dev build has its own
   id (so it installs beside the listed one with its own `storage.local`), its own name, and
   the `update_url` AMO rejects on a listed submission. So a dev release's notes publish

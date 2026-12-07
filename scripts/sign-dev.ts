@@ -28,6 +28,8 @@ const METADATA = path.join(OUT_DIR, "amo-metadata.json");
 // add-on: that is what makes a dev release's published reproduce command true.
 export const UPDATE_URL = DEV_UPDATE_URL;
 
+const APPROVAL_TIMEOUT_MS = 60 * 60 * 1000;
+
 /**
  * AMO's source requirement belongs to the REVIEWER, not to the listed channel: it is
  * triggered by shipping bundled JS (background.js is an esbuild bundle), and an unlisted
@@ -83,6 +85,10 @@ export function signArgs(
     // add-on, which is the point: it is where the copy can be read before it goes out.
     "--amo-metadata",
     metadataPath,
+    // web-ext's default is 15 minutes. AMO took 2–4 in November and over 15 on
+    // 2026-12-07 for four uploads in a row, each signed later with no release cut.
+    "--approval-timeout",
+    String(APPROVAL_TIMEOUT_MS),
   ];
 }
 
