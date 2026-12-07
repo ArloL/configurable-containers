@@ -41,6 +41,7 @@ rules:
     - auth0.com
     - challenge.spotify.com
     - duosecurity.com
+    - iam-bms.de
     - id.atlassian.com
     - id.bund.de
     - login.ibm.com
