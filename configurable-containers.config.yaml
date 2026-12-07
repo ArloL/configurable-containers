@@ -47,13 +47,13 @@ rules:
     - login.ibm.com
     - login.live.com
     - login.microsoftonline.com
+    - login.personio.com
     - login.salesforce.com
     - login.yahoo.com
     - okta-emea.com
     - okta.com
     - onelogin.com
     - pingone.com
-    - login.personio.com
     # GitHub is a provider AND a container of its own: only its sign-in pages inherit.
     - "https://github.com/login*"      # sign-in and OAuth authorize
     - "https://github.com/sessions/*"  # two-factor
