@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aFakeBrowser } from "./mock-port";
 import { createEngine, type PauseRecorder } from "../../src/engine/engine";
-import type { RecordedNav } from "../../src/engine/port";
+import type { CreateTabProps, RecordedNav } from "../../src/engine/port";
 import { createPicker } from "../../src/engine/picker";
 import { parseConfig } from "../../src/config/parse";
 import { matchRule, matchGroup, hostMatcher } from "../../src/matcher/matcher";
@@ -199,6 +199,32 @@ describe("engine — reopen/stay/leaveAlone + F1 guard", () => {
     await browser.navigates(aNavigationTo({ requestId: "2", tabId: newTab.id }));
 
     expect(browser.openedTabs).toHaveLength(1); // no second reopen — loop broken
+  });
+
+  it("a reopened tab's request that beats tabs.create's answer is still recognised as ours", async () => {
+    const browser = aFakeBrowser();
+    const sourceTab = browser.existingTab({ url: "https://start.test/", cookieStoreId: "firefox-default" });
+    let early: Promise<unknown> | undefined;
+    // Firefox 164: the request is dispatched while tabs.create is still unanswered. One only,
+    // so a missed guard shows as a second tab instead of an endless loop.
+    const port = {
+      ...browser.port,
+      createTab: async (props: CreateTabProps) => {
+        const created = await browser.port.createTab(props);
+        created.url = "about:blank";
+        early ??= browser.navigates(
+          aNavigationTo({ requestId: "2", tabId: created.id, originUrl: browser.port.getURL("") }),
+        );
+        await browser.settle(); // every turn the early request can take before we answer
+        return created;
+      },
+    };
+    createEngine({ port, config: workConfig(), deps, onChoice: ignoreChoices, pause: noPause, tmpSuffix: sequentialTmpSuffixes() });
+
+    await browser.navigates(aNavigationTo({ tabId: sourceTab.id }));
+
+    expect(await early).toBeUndefined(); // loads where it is
+    expect(browser.openedTabs).toHaveLength(1);
   });
 
   it("a redirect hop in a reopened throwaway tab stays put — one throwaway per navigation", async () => {
