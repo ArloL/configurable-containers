@@ -88,6 +88,11 @@ const RETAINED: Retained[] = [
   },
   {
     where: "src/engine/engine.ts",
+    name: "opening",
+    bound: "one entry per reopen whose tabs.create has not answered; deleted in reopen's finally",
+  },
+  {
+    where: "src/engine/engine.ts",
     name: "routing",
     bound: "one entry per tab with a navigation in flight; deleted in the queue's finally",
   },

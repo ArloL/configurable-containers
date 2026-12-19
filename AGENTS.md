@@ -222,6 +222,11 @@ because `test/fitness/` reads source with comments stripped).
   L3-invisible until you cross a site: the L3 chain case was same-site (`linked.test` →
   `www.linked.test`) and stayed green while `routing.test.ts` went red in CI. Both sites now
   have an L3 case.
+- **A new tab's request can arrive BEFORE `tabs.create` answers** (Firefox 164, bug 2102950:
+  1-3 ms early; 162 wins the same race by 0-2 ms). `reopenedNav` is written from that answer,
+  so a request CC started waits for `opening` before the marker is read. Without it every
+  reopen that keeps its source tab reopens forever (#306). Any new state keyed on a created
+  tab's id has the same race.
 - **Firefox 155+ can route a site itself, and it always beats a reopen** (F16). A host
   associated through `contextualIdentities.setSiteAssociation` (MAC 8.4 mirrors every
   assignment there) has its load built in that container and moved to a new tab. That covers

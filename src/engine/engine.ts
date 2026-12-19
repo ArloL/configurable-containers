@@ -199,6 +199,12 @@ export function createEngine(opts: EngineOptions): Engine {
   // the engine adds on top, `aHopBuysNoThrowaway` below.
   const reopenedNav = new Map<number, { awaiting: string; requestId?: string }>();
 
+  // Reopens whose `tabs.create` has not answered yet, so whose marker is not in
+  // `reopenedNav`. Firefox 164 can deliver the new tab's request BEFORE that answer
+  // (measured: 1-3 ms); read then, the marker is missing and a tab opened beside its source
+  // is reopened forever.
+  const opening = new Set<Promise<void>>();
+
   // Tabs whose pending top-level navigation is a `view-source:` load.
   //
   // "View Page Source" fetches the document it prints, so webRequest sees an ordinary
@@ -262,9 +268,18 @@ export function createEngine(opts: EngineOptions): Engine {
   // to the choice page.
   async function reopen(tab: Tab, url: string, target: Target): Promise<void> {
     const store = await registry.toStoreId(target);
-    await supersede(port, tab, { url, cookieStoreId: store }, (created) => {
-      reopenedNav.set(created.id, { awaiting: url }); // see the reopenedNav guard below
-    });
+    let markOpened!: () => void; // a Promise executor runs synchronously
+    const opened = new Promise<void>((done) => (markOpened = done));
+    opening.add(opened);
+    try {
+      await supersede(port, tab, { url, cookieStoreId: store }, (created) => {
+        reopenedNav.set(created.id, { awaiting: url }); // see the reopenedNav guard below
+        markOpened();
+      });
+    } finally {
+      markOpened(); // a failed create must not hold a navigation
+      opening.delete(opened);
+    }
   }
 
   async function announceDeclined(d: WebRequestDetails, tab: Tab, decision: Declinable): Promise<void> {
@@ -413,6 +428,9 @@ export function createEngine(opts: EngineOptions): Engine {
       say(d, "cancelled: already acted on this exact request");
       return { cancel: true };
     }
+
+    // Only a request CC started can be a reopen's own, so no other navigation waits.
+    if (opening.size > 0 && d.originUrl?.startsWith(port.getURL(""))) await Promise.all(opening);
 
     const ours = ourNavigation(d);
     if (ours.absorb) return say(d, "left alone: this IS the navigation the tab was reopened for (F1 guard)");
