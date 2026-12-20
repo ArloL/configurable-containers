@@ -52,7 +52,7 @@ jobs:
         FIREFOX_BIN: ${{ steps.firefox.outputs.firefox-path }}
       run: npm test
     - id: version
-      uses: ArloL/calver-tag-action@a4cd20749478a9aa4da39f7155dfaa22202b2bc3 # v2611.0.109
+      uses: ArloL/calver-tag-action@ad9fcfd6b98668a90080ffc070776de692f65d64 # v2612.0.103
     - # zip records mtimes, so the archive is only reproducible against a known
       # timestamp. It is captured here and published in the release notes below —
       # nobody can derive it, so it has to be told.
