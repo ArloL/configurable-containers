@@ -52,6 +52,33 @@ describe("wiring — message dispatch", () => {
     expect(await browser.receivesMessage({ type: "cc-panel-status" })).toMatchObject({ pause: { paused: true } });
   });
 
+  it("moves the tab to a picked throwaway, and leaves it there for the next click", async () => {
+    const browser = aFakeBrowser();
+    const personal = browser.addContainerNamed({ name: "Personal" });
+    const tab = browser.existingTab({ url: "https://video.example/", cookieStoreId: personal.cookieStoreId, active: true });
+    browser.activeTabIs(tab);
+    await startTheBackground(browser, aFakeClock(), parseConfig(`
+rules:
+  - match: video.example
+    open: [Personal, Temporary]
+    default: Personal
+`));
+
+    expect(await browser.receivesMessage({ type: "cc-panel-pick", container: "Temporary" })).toEqual({ ok: true });
+
+    const opened = browser.openedTabs[0]!;
+    expect(opened.url).toBe("https://video.example/");
+    expect(opened.cookieStoreId).not.toBe(personal.cookieStoreId);
+    expect(browser.closedTabIds).toEqual([]);
+
+    const moved = [...browser.openTabs.values()].find((t) => t.cookieStoreId === opened.cookieStoreId)!;
+    const get = { tabId: moved.id, type: "main_frame", method: "GET" } as const;
+    expect(await browser.navigates({ ...get, requestId: "1", url: "https://video.example/" })).toBeUndefined();
+    browser.openTabs.set(moved.id, { ...moved, url: "https://video.example/" });
+    expect(await browser.navigates({ ...get, requestId: "2", url: "https://video.example/w" })).toBeUndefined();
+    expect(browser.openedTabs).toHaveLength(1);
+  });
+
   it("holds the panel's answer until the config has loaded", async () => {
     const browser = aFakeBrowser();
     browser.activeTabIs(browser.existingTab({ url: "https://figma.example/", cookieStoreId: "firefox-default" }));

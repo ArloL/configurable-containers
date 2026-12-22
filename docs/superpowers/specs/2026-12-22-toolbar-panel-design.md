@@ -52,10 +52,12 @@ One click on the toolbar button shows, for the current tab:
 | Rule lists several containers | Those containers; the one the tab is in is marked and not selectable. "New throwaway" always is |
 | Rule names one container | The rule, and "This rule allows only X". If the tab is elsewhere, X is offered |
 | `inherit` / `redirector` / `ignore` rule | What the rule does; nothing to choose |
-| No rule | "No rule: opens in a throwaway"; nothing to choose |
+| No rule | "No rule: opens in a throwaway, unless a group keeps it here"; nothing to choose |
 | Not a website | Only the pause and config rows |
 
 - Reopening opens a new tab beside the current one, as the picker does today.
+- A tab moved to a throwaway stays there while it is on the rule's site, also when the rule's
+  default is another container. Elsewhere the default still applies.
 - In the default container, pause is disabled with the existing reason.
 - In a paused container, the panel says routing is off and the row reads "Resume".
 - The badge still counts paused containers. The pause toast goes: the panel shows the result.

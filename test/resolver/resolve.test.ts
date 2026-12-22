@@ -368,6 +368,56 @@ describe("resolve — multi-open", () => {
   });
 });
 
+// `Temporary` in an `open:` list is an eligible place like any other, so a tab the user moved
+// to a throwaway stays there while it is on this rule's site. Only then: a throwaway is also
+// where every new tab starts, and those must still reach the default or the choice screen.
+describe("resolve — a throwaway the rule allows, when it is not the default", () => {
+  const video: Rule = {
+    match: ["video.example", "clips.example"],
+    action: { kind: "open", containers: ["Personal", "Temporary"], default: "Personal" },
+  };
+  const asks: Rule = { match: ["asks.example"], action: { kind: "open", containers: ["Personal", "Temporary"] } };
+  const named: Rule = { match: ["named.example"], action: { kind: "open", containers: ["Personal", "Work"], default: "Work" } };
+  const login: Rule = { match: ["login.example"], action: { kind: "inherit" } };
+  const rules = [video, asks, named, login];
+  const toPersonal = { kind: "reopen", into: { kind: "permanent", name: "Personal" } };
+  const fromThrowawayOn = (from: string, to: string, groups: { match: string[] }[] = []) =>
+    resolve(aNavigation(to, { url: from, container: aThrowaway }), aConfigOf(rules, groups), deps);
+
+  it("stays for a click within the site, with a default or without one", () => {
+    expect(fromThrowawayOn("https://video.example/", "https://video.example/w")).toEqual({ kind: "stay" });
+    expect(fromThrowawayOn("https://asks.example/", "https://asks.example/w")).toEqual({ kind: "stay" });
+  });
+
+  it("stays for a link on the site opened in a new tab", () => {
+    expect(resolve(
+      aNavigationFromALinkOn({ url: "https://video.example/", container: aThrowaway }, "https://video.example/w"),
+      aConfigOf(rules), deps,
+    )).toEqual({ kind: "stay" });
+  });
+
+  it("stays on the way back from a sign-in the throwaway was brought to", () => {
+    expect(fromThrowawayOn("https://login.example/", "https://video.example/")).toEqual({ kind: "stay" });
+  });
+
+  it("still opens the default from a new tab's throwaway, or one on another site", () => {
+    expect(fromThrowawayOn("about:newtab", "https://video.example/")).toEqual(toPersonal);
+    expect(fromThrowawayOn("https://other.example/", "https://video.example/")).toEqual(toPersonal);
+    expect(fromThrowawayOn("https://clips.example/", "https://video.example/")).toEqual(toPersonal);
+    expect(fromThrowawayOn("https://other.example/", "https://video.example/", [{ match: ["other.example", "video.example"] }]))
+      .toEqual(toPersonal);
+  });
+
+  it("opens the default from a tab with no page and no opener", () => {
+    expect(resolve(aNavigation("https://video.example/"), aConfigOf(rules), deps)).toEqual(toPersonal);
+  });
+
+  it("leaves a throwaway the rule does not list", () => {
+    expect(fromThrowawayOn("https://named.example/", "https://named.example/w"))
+      .toEqual({ kind: "reopen", into: { kind: "permanent", name: "Work" } });
+  });
+});
+
 // A tab the browser opened FOR a click — a `target=_blank` link, or the popup window an
 // Outlook re-sign-in throws — has no page of its own, so `current` is null. It is
 // nonetheless already IN a container: Firefox puts it in the opener's. `inheritedFrom`

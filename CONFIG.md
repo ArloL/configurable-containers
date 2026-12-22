@@ -303,7 +303,8 @@ user knows which domains need `inherit`.
 - The **toolbar panel** reopens the current tab in another container, **restricted to the
   matching rule's `open` list**. That is how a site restricts its escalation targets:
   `open: [Temporary, Personal]` offers `Personal` and a new throwaway. A site no rule
-  matches offers nothing, since the next page load could route the tab away again.
+  matches offers nothing, since the next page load could route the tab away again. A tab
+  moved to a listed `Temporary` stays there while it is on that site, whatever the `default`.
 
 ## Single sign-on and shared redirectors
 
