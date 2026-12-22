@@ -16,10 +16,9 @@ import "../../harness/browser/matchers";
 
 const OPTIONS_URL = ccExtensionUrl("options.html");
 
-// Arming is driven from the OPTIONS PAGE, not the toolbar button: WebDriver cannot click
-// a browser_action at all. Both routes call the same arm() in src/engine/pause.ts, so
-// what this covers is the whole arm -> record -> review loop; only the chrome-level click
-// itself is out of reach.
+// Arming is driven from the OPTIONS PAGE, not the toolbar panel: WebDriver cannot click
+// a browser_action at all. Both send the same cc-pause-toggle, so this covers the whole
+// arm -> record -> review loop.
 describe("pause & record (real Firefox, CC + probe)", () => {
   let firefox: Session;
   let serverPort: string;

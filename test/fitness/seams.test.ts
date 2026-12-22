@@ -99,7 +99,7 @@ describe("fitness — the layers point one way", () => {
 });
 
 describe("fitness — the browser seam", () => {
-  it("is touched by exactly the five files that are allowed to touch it", () => {
+  it("is touched by exactly the six files that are allowed to touch it", () => {
     // `BrowserPort` is the seam for the engine and its siblings: everything under
     // `src/engine` but the port implementation goes through it, which is what lets L3 drive
     // the engine against `test/engine/mock-port.ts`. A stray `browser.tabs.get` in
@@ -107,15 +107,17 @@ describe("fitness — the browser seam", () => {
     // floated promise, where the engine swallows it into a console.warn and routing quietly
     // stops.
     //
-    // The four extension files are the documented exception (AGENTS.md, "Where new logic
+    // The five extension files are the documented exception (AGENTS.md, "Where new logic
     // goes"): they are the extension's own plumbing — storage, the options page, the
-    // choice page — and were never behind the port. They have no L3 level to lie to.
+    // choice page, the toolbar panel — and were never behind the port. They have no L3
+    // level to lie to.
     expect(pathsMatching(sourceFiles("src"), /\bbrowser\./)).toEqual([
       "src/engine/browser-port.ts",
       "src/extension/choice.ts",
       "src/extension/config-sync.ts",
       "src/extension/config.ts",
       "src/extension/options.ts",
+      "src/extension/panel.ts",
     ]);
   });
 

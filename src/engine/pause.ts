@@ -167,8 +167,6 @@ export interface Pause {
   handleMessage(msg: unknown): Promise<PauseStatusResponse | PauseToggleResponse> | undefined;
 }
 
-const NOTIFY_TITLE = "Configurable Containers";
-
 // The F9 toast's own words for a declined action, plus the case F9 never sees: a decision
 // that would not have moved the tab. Recording those is what answers "was this rule even
 // needed?" — without them the record only proves CC saw the host.
@@ -412,7 +410,7 @@ export function createPause(opts: { port: BrowserPort; clock: Clock }): Pause {
   }
 
   async function toggle(cookieStoreId: unknown): Promise<PauseToggleResponse> {
-    // The sender is the options tab, not the tab under discussion, so unlike the choice
+    // The sender is the options page or the panel, not the tab under discussion, so unlike the choice
     // page there is nothing to derive the container from and the payload is validated
     // instead. arm() does the real checking; this only rejects the wrong type.
     if (typeof cookieStoreId !== "string") return { ok: false, message: "No container named." };
@@ -433,26 +431,6 @@ export function createPause(opts: { port: BrowserPort; clock: Clock }): Pause {
     await persist();
     return { ok: true, message: "Cleared." };
   }
-
-  // The toolbar button. It holds NO logic of its own and must not acquire any: WebDriver
-  // cannot click a browser_action, so anything living only here ships uncovered. The
-  // options-page route an e2e does drive reaches the same arm()/disarm(), leaving only the
-  // argument access below uncovered. Firefox supplies `tab`, so there is no payload to
-  // validate and nothing craftable reaches this.
-  port.onActionClicked((tab) => {
-    void (async () => {
-      const wasPaused = armed.has(tab.cookieStoreId);
-      const result = wasPaused ? await disarm(tab.cookieStoreId) : await arm(tab.cookieStoreId);
-      await port.notify({
-        title: NOTIFY_TITLE,
-        message: !result.ok
-          ? result.reason
-          : wasPaused
-            ? `Routing resumed in ${result.container}.`
-            : `Routing paused in ${result.container} — CC will record the sites it sees and move nothing.`,
-      });
-    })().catch((e) => console.warn("[pause] toolbar click failed", e));
-  });
 
   // A tab closing is the only way a container becomes empty, so it is the only trigger
   // needed. WHICH tab closed does not matter — the browser is asked — so this survives a

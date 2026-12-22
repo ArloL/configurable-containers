@@ -1,4 +1,4 @@
-// The protocol between the background `pause` module and the options page. Pure — no
+// The protocol between the background `pause` module and the options page and panel. Pure — no
 // browser, no DOM — like picker-protocol.ts.
 //
 // It imports NOTHING from `src/engine/`, and that is the point of the module rather than an

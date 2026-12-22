@@ -253,12 +253,6 @@ export interface BrowserPort {
   // Reopen picker keyboard command (manifest "commands").
   onCommand(handler: (name: string) => void): void;
 
-  // browser_action clicks. Firefox hands the handler the ACTIVE TAB, so the toolbar button
-  // can arm the container the user is in with no popup, message or payload to validate —
-  // no page is involved, so nothing craftable reaches it. WebDriver cannot click a
-  // browser_action, so a handler here has no end-to-end coverage: keep it a thin caller.
-  onActionClicked(handler: (tab: Tab) => void): void;
-
   getActiveTab(): Promise<Tab | null>;
 
   getURL(path: string): string;
