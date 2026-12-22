@@ -1,4 +1,4 @@
-import type { Action, Config, ContainerRef, Decision, Deps, NavContext } from "./types";
+import type { Action, Config, ContainerRef, Decision, Deps, NavContext, Rule } from "./types";
 import { TEMPORARY } from "./types";
 
 // Do two references denote the same container? Throwaways carry no identity in L1, so any
@@ -69,10 +69,22 @@ function unmatched(nav: NavContext, config: Config, deps: Deps): Decision {
   return disposablePath(nav, config, deps);
 }
 
+// Is the tab in a throwaway the user chose for this rule's site? Already being ON the site is
+// what tells that apart from the throwaway every new tab starts in. A sign-in page counts:
+// `inherit` brought this throwaway there, and this is the way back.
+function settledInThrowaway(rule: Rule, nav: NavContext, config: Config, deps: Deps): boolean {
+  const from = nav.current ?? nav.inheritedFrom;
+  if (!from) return false;
+  const fromRule = deps.matchRule(from.url, config.rules);
+  if (fromRule !== rule && fromRule?.action.kind !== "inherit") return false;
+  return disposablePath(nav, config, deps).kind === "stay";
+}
+
 // `open:` is two actions wearing one key. With one container it names a target; with
 // several it names an ELIGIBILITY SET, which a tab can already satisfy — and being in one
 // of them outranks `default`, since the user put it there.
 function openAction(
+  rule: Rule,
   action: Extract<Action, { kind: "open" }>,
   contained: ContainerRef | null,
   nav: NavContext,
@@ -87,6 +99,9 @@ function openAction(
   }
 
   if (contained?.kind === "permanent" && containers.includes(contained.name)) {
+    return { kind: "stay" };
+  }
+  if (containers.includes(TEMPORARY) && settledInThrowaway(rule, nav, config, deps)) {
     return { kind: "stay" };
   }
   if (def !== undefined) {
@@ -126,6 +141,6 @@ export function resolve(nav: NavContext, config: Config, deps: Deps): Decision {
       return toward(contained, nav.initiator ?? contained ?? { kind: "default" });
 
     case "open":
-      return openAction(action, contained, nav, config, deps);
+      return openAction(rule, action, contained, nav, config, deps);
   }
 }
