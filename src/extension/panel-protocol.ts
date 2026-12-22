@@ -87,7 +87,7 @@ function routing(
 ): Pick<PanelView, "site" | "rule" | "note" | "options"> {
   if (!/^https?:/.test(url)) return { site: null, rule: null, note: null, options: [] };
   const site = new URL(url).hostname;
-  if (!rule) return { site, rule: null, note: "No rule: opens in a throwaway.", options: [] };
+  if (!rule) return { site, rule: null, note: "No rule: opens in a throwaway, unless a group keeps it here.", options: [] };
 
   const matched = (rule.match as Matcher[]).find((m) => matches(m, url))!; // or it would not be the rule
   return {

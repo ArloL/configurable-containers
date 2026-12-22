@@ -25,9 +25,10 @@ mechanics of L4/L5.
   `ccGraceMs`: the point is that the bundle carries the shipped constant.
 
 - **The toolbar button and badge have no L4 coverage and cannot.** WebDriver cannot click a
-  `browser_action` or read chrome UI. `panel.html` loads as a tab, but is then the active tab
-  itself, so there it can only ever describe a page that is not a website: what it offers is
-  L1's (`panelView`) and L3's (`picker.test.ts`), and its keyboard is checked by hand.
+  `browser_action` or read chrome UI. `panel.html` loads as a tab, but don't
+  assert which tab it describes: `pageAt` selects every tab in turn while looking for it, so
+  any of them can be active when the panel asks. What it offers is L1's (`panelView`) and
+  L3's (`picker.test.ts`); its keyboard has no permanent test.
   `test/e2e/pause.test.ts` drives the options page, which sends the same `cc-pause-toggle`. Do not add a build-time seed to arm a container:
   `__CC_NOTIFY_ECHO_TO__` already shows the cost (no test build is byte-equivalent to a
   packaged one), and arming by name would make the shipped extension capable of starting
