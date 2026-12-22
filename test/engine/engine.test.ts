@@ -1055,7 +1055,7 @@ rules:
       pause: noPause,
       tmpSuffix: sequentialTmpSuffixes(),
     });
-    picker = createPicker({ port: browser.port, config, deps, reopen: engine.reopen });
+    picker = createPicker({ port: browser.port, config, deps, reopen: engine.reopen, isPaused: () => false });
     browser.port.onMessage((msg, sender) => picker.handleMessage(msg, sender));
 
     const slackTab = browser.existingTab({ url: "https://slack.example/", cookieStoreId: chat.cookieStoreId });

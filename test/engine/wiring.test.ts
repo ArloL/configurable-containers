@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aFakeBrowser } from "./mock-port";
 import { startTheBackground } from "./restart";
+import { wireBackground } from "../../src/extension/wiring";
 import { parseConfig } from "../../src/config/parse";
 import type { Clock } from "../../src/engine/port";
 import type { PauseStatusResponse, PauseToggleResponse } from "../../src/extension/pause-protocol";
@@ -38,6 +39,32 @@ describe("wiring — message dispatch", () => {
     await startTheBackground(browser, aFakeClock(), config);
 
     expect(await browser.receivesMessage({ type: "cc-nobody-owns-this" })).toBeUndefined();
+  });
+
+  it("shows a paused container as paused in the panel", async () => {
+    const browser = aFakeBrowser();
+    const shop = browser.addContainerNamed({ name: "tmp3" });
+    browser.activeTabIs(browser.existingTab({ url: "https://shop.test/", cookieStoreId: shop.cookieStoreId }));
+    await startTheBackground(browser, aFakeClock(), config);
+
+    await browser.receivesMessage({ type: "cc-pause-toggle", cookieStoreId: shop.cookieStoreId });
+
+    expect(await browser.receivesMessage({ type: "cc-panel-status" })).toMatchObject({ pause: { paused: true } });
+  });
+
+  it("holds the panel's answer until the config has loaded", async () => {
+    const browser = aFakeBrowser();
+    browser.activeTabIs(browser.existingTab({ url: "https://figma.example/", cookieStoreId: "firefox-default" }));
+    const background = wireBackground({
+      port: browser.port, clock: aFakeClock(), graceMs: 1000, redirectorDelayMs: 1000,
+    });
+
+    const answer = browser.receivesMessage({ type: "cc-panel-status" });
+    await browser.settle();
+    background.useConfig(config);
+
+    // Answered from the empty config, this would claim that no rule matches.
+    expect(await answer).toMatchObject({ rule: "figma.example → asks: Personal, Work" });
   });
 });
 

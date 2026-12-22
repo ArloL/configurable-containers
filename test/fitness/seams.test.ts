@@ -77,7 +77,7 @@ describe("fitness — the layers point one way", () => {
   // cycle, type-only so no runtime cycle, but a knowledge cycle across the layer boundary
   // this file polices everywhere else.
   //
-  // TWO modules are allowed, and what they have in common is the point: a protocol module is
+  // THREE modules are allowed, and what they have in common is the point: a protocol module is
   // by construction the shared vocabulary of one boundary, imports nothing itself, and is
   // named by both sides. The engine may name one. What it may not do is reach for a page's
   // code, or for a type the page owns the rendering of — `RecordingView` lives over there
@@ -92,6 +92,7 @@ describe("fitness — the layers point one way", () => {
 
     expect([...new Set(named)].sort()).toEqual([
       "src/engine/pause.ts -> pause-protocol",
+      "src/engine/picker.ts -> panel-protocol",
       "src/engine/picker.ts -> picker-protocol",
     ]);
   });
