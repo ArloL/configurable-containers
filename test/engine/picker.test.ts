@@ -44,7 +44,7 @@ function decodeChoiceUrl(url: string | undefined) {
 // still drive it through the port; that the WIRING dispatches cc-pick to it is pinned
 // separately, in wiring.test.ts.
 function mountedPicker(browser: MockPort, reopen: (tab: Tab, url: string, t: Target) => Promise<void>) {
-  const picker = createPicker({ port: browser.port, config, deps, reopen });
+  const picker = createPicker({ port: browser.port, config, deps, reopen, isPaused: () => false });
   browser.port.onMessage((msg, sender) => picker.handleMessage(msg, sender));
   return picker;
 }
@@ -53,7 +53,7 @@ describe("picker — choice screen (onChoice flow)", () => {
   it("shows the choice in a tab of its own, leaving the page the user was on intact", async () => {
     const browser = aFakeBrowser();
     const readingSomething = browser.existingTab({ url: "https://kottke.example/", cookieStoreId: "firefox-default", index: 3, active: true });
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await picker.showChoice(readingSomething.id, "https://figma.example/", ["Personal", "Work"]);
 
@@ -71,7 +71,7 @@ describe("picker — choice screen (onChoice flow)", () => {
     const browser = aFakeBrowser();
     // What a middle-clicked / target=_blank link is: pre-commit, in its opener's container.
     const middleClicked = browser.existingTab({ url: "about:blank", cookieStoreId: "firefox-default", index: 4, openerTabId: 99 });
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await picker.showChoice(middleClicked.id, "https://figma.example/", ["Personal", "Work"]);
 
@@ -83,7 +83,7 @@ describe("picker — choice screen (onChoice flow)", () => {
   it("opens the choice in the window its triggering tab is in", async () => {
     const browser = aFakeBrowser();
     const inAnotherWindow = browser.existingTab({ url: "https://kottke.example/", cookieStoreId: "firefox-default", windowId: 7 });
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await picker.showChoice(inAnotherWindow.id, "https://figma.example/", ["Personal", "Work"]);
 
@@ -93,7 +93,7 @@ describe("picker — choice screen (onChoice flow)", () => {
   it("carries the destination and the eligible containers to the page, and no tab id", async () => {
     const browser = aFakeBrowser();
     const tab = browser.existingTab({ url: "https://figma.example/", cookieStoreId: "firefox-default" });
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await picker.showChoice(tab.id, "https://figma.example/", ["Personal", "Work"]);
 
@@ -105,7 +105,7 @@ describe("picker — choice screen (onChoice flow)", () => {
 
   it("shows nothing when the triggering tab has raced away", async () => {
     const browser = aFakeBrowser();
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await picker.showChoice(999, "https://figma.example/", ["Personal", "Work"]);
 
@@ -187,7 +187,7 @@ describe("picker — a selection (cc-pick)", () => {
 
   it("leaves a message that is not cc-pick unanswered, SYNCHRONOUSLY", () => {
     const browser = aFakeBrowser();
-    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    const picker = createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     // Deliberately not awaited, and this is the whole point: `await` flattens a
     // Promise<undefined> to undefined, so an awaited assertion passes whether the
@@ -203,7 +203,7 @@ describe("picker — reopen picker (command flow)", () => {
     const browser = aFakeBrowser();
     const tab = browser.existingTab({ url: "http://figma.example:1234/", cookieStoreId: "firefox-default", active: true });
     browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await browser.receivesCommand("reopen-picker");
 
@@ -220,7 +220,7 @@ describe("picker — reopen picker (command flow)", () => {
     const browser = aFakeBrowser();
     const tab = browser.existingTab({ url: "http://work.example:1234/", cookieStoreId: "firefox-default" });
     browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await browser.receivesCommand("reopen-picker");
 
@@ -231,7 +231,7 @@ describe("picker — reopen picker (command flow)", () => {
     const browser = aFakeBrowser();
     const tab = browser.existingTab({ url: "http://nomatch.example:1234/", cookieStoreId: "firefox-default" });
     browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
 
     await browser.receivesCommand("reopen-picker");
 
@@ -240,7 +240,7 @@ describe("picker — reopen picker (command flow)", () => {
 
   it("does nothing when there is no active tab", async () => {
     const browser = aFakeBrowser();
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
     await browser.receivesCommand("reopen-picker");
     expect(browser.openedTabs).toEqual([]);
   });
@@ -249,8 +249,73 @@ describe("picker — reopen picker (command flow)", () => {
     const browser = aFakeBrowser();
     const tab = browser.existingTab({ url: "http://figma.example:1234/", cookieStoreId: "firefox-default" });
     browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen });
+    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
     await browser.receivesCommand("something-else");
     expect(browser.openedTabs).toEqual([]);
+  });
+});
+
+describe("picker — the toolbar panel", () => {
+  function aPanelOver(url: string, name = "tmp1") {
+    const browser = aFakeBrowser();
+    const box = browser.addContainerNamed({ name });
+    const tab = browser.existingTab({ url, cookieStoreId: box.cookieStoreId, active: true });
+    browser.activeTabIs(tab);
+    const fr = fakeReopen();
+    mountedPicker(browser, fr.reopen);
+    const pick = (container: string) => browser.receivesMessage({ type: "cc-panel-pick", container });
+    return { browser, tab, fr, pick };
+  }
+
+  it("describes the active tab", async () => {
+    const { browser } = aPanelOver("https://youtube.example/");
+    expect(await browser.receivesMessage({ type: "cc-panel-status" })).toMatchObject({
+      site: "youtube.example",
+      container: "In: tmp1 (throwaway)",
+      rule: "youtube.example → Temporary (or Personal)",
+    });
+  });
+
+  it("answers null when there is no active tab", async () => {
+    const browser = aFakeBrowser();
+    mountedPicker(browser, fakeReopen().reopen);
+    expect(await browser.receivesMessage({ type: "cc-panel-status" })).toBeNull();
+    expect(await browser.receivesMessage({ type: "cc-panel-pick", container: "Work" })).toEqual({ ok: false });
+  });
+
+  it("reopens the active tab in an allowed container", async () => {
+    const { tab, fr, pick } = aPanelOver("https://youtube.example/w");
+    expect(await pick("Personal")).toEqual({ ok: true });
+    expect(await pick("Temporary")).toEqual({ ok: true });
+    expect(fr.calls).toEqual([
+      { tabId: tab.id, url: "https://youtube.example/w", target: { kind: "permanent", name: "Personal" } },
+      { tabId: tab.id, url: "https://youtube.example/w", target: { kind: "temporary" } },
+    ]);
+  });
+
+  it.each([
+    ["a container the rule does not list", "https://youtube.example/", "tmp1", "Work"],
+    ["the container the tab is already in", "https://youtube.example/", "Personal", "Personal"],
+    ["any container where no rule matches", "https://nomatch.example/", "tmp1", "Work"],
+    ["any container on a page that is not a website", "about:newtab", "tmp1", "Work"],
+  ])("refuses %s", async (_why, url, inContainer, picked) => {
+    const { fr, pick } = aPanelOver(url, inContainer);
+    expect(await pick(picked)).toEqual({ ok: false });
+    expect(fr.calls).toEqual([]);
+  });
+
+  it("judges the pick by the page the tab is on now, not when the panel opened", async () => {
+    const { browser, tab, fr, pick } = aPanelOver("https://youtube.example/");
+    await browser.receivesMessage({ type: "cc-panel-status" });
+    browser.activeTabIs({ ...tab, url: "https://work.example/" });
+    expect(await pick("Personal")).toEqual({ ok: false });
+    expect(fr.calls).toEqual([]);
+  });
+
+  it("reports a reopen that fails", async () => {
+    const browser = aFakeBrowser();
+    browser.activeTabIs(browser.existingTab({ url: "https://work.example/", cookieStoreId: "firefox-default" }));
+    mountedPicker(browser, async () => { throw new Error("boom"); });
+    expect(await browser.receivesMessage({ type: "cc-panel-pick", container: "Work" })).toEqual({ ok: false });
   });
 });

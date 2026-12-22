@@ -116,7 +116,7 @@ export function wireBackground(opts: WiringOptions): Background {
       void picker.showChoice(nav.tabId, nav.url, options);
     },
   });
-  picker = createPicker({ port, config, deps: { matchRule }, reopen: engine.reopen });
+  picker = createPicker({ port, config, deps: { matchRule }, reopen: engine.reopen, isPaused: pause.isPaused });
 
   // The ONE runtime.onMessage registration; siblings expose a handler and are dispatched by
   // `type` from here. In Firefox an async handler returns a Promise for EVERY message it
@@ -127,6 +127,10 @@ export function wireBackground(opts: WiringOptions): Background {
   port.onMessage((msg, sender) => {
     const type = (msg as { type?: unknown } | null | undefined)?.type;
     if (type === "cc-pick") return picker.handleMessage(msg, sender);
+    // After `ready`: from the empty config the panel would claim that no rule matches.
+    if (type === "cc-panel-status" || type === "cc-panel-pick") {
+      return ready.then(() => picker.handleMessage(msg, sender));
+    }
     if (type === CONFIG_APPLY) return saveApplied();
     if (typeof type === "string" && type.startsWith("cc-pause-")) return pause.handleMessage(msg);
     return undefined;

@@ -57,6 +57,7 @@ const PER_CALL: string[] = [
   "src/engine/pause.ts hostsByStore",
   "src/engine/pause.ts named",
   "src/engine/pause.ts occupied", //      one disarm-on-empty pass
+  "src/extension/panel-protocol.ts options", // one panel view
   "src/extension/picker-protocol.ts all", // one choice screen
   "src/extension/picker-protocol.ts map",
   "src/extension/picker-protocol.ts taken",
