@@ -82,7 +82,7 @@ describe("panelView — the rule and what it allows", () => {
 
   it("says when no rule matches", () => {
     const view = viewOf("https://other.example/", "tmp1");
-    expect(view).toMatchObject({ rule: null, note: "No rule: opens in a throwaway.", options: [] });
+    expect(view).toMatchObject({ rule: null, note: "No rule: opens in a throwaway, unless a group keeps it here.", options: [] });
   });
 
   it("shows only the container and pause for a page that is not a website", () => {
