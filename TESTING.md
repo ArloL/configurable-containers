@@ -380,18 +380,19 @@ mutant no other case catches.
 
   Thresholds are **100 on all four counters** (`vitest.coverage.config.ts`), and they are
   the measurement rather than a floor under it: every line, branch and function of `src/`
-  outside the three files below is reached by an L1–L3 case. That is what makes a red run
+  outside the four files below is reached by an L1–L3 case. That is what makes a red run
   name the new code on the push that writes it — the 97/95/95/97 this carried until
   2026-08-27, with the five mutation-gate modules held at 100 by glob, absorbed the first
   few uncovered branches in silence and only went red once someone had written several.
   Code no deterministic level can reach is marked at the line instead (`/* v8 ignore … --
   why */`, as `matcher.ts`, `load.ts` and `browser-port.ts`'s two echoes do), so the
   exception is readable beside the code rather than averaged away; lowering a threshold is
-  not an exit, the same rule the mutation gate has. Three files are excluded for platform
+  not an exit, the same rule the mutation gate has. Four files are excluded for platform
   facts rather than gaps: `background.ts` (the MV2 entry point, whose listeners must
   register as the file evaluates — L3 drives the `wireBackground` it delegates to) and
-  `choice.ts` / `options.ts` (DOM, and there is no jsdom here; what could be decided
-  without a document already was, in `picker-protocol.ts`, at 100%). Left in at 0% they
+  `choice.ts` / `options.ts` / `panel.ts` (DOM, and there is no jsdom here; what could be
+  decided without a document already was, in `picker-protocol.ts` and `panel-protocol.ts`,
+  at 100%). Left in at 0% they
   would force a threshold low enough to report nothing about the rest.
 
   This gate finds dead defences too, and takes the same exit: the two in `matcher.ts`

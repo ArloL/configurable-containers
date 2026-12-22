@@ -89,8 +89,8 @@ rules:
   # - match: [github.com, githubusercontent.com]
   #   open: Code
 
-  # # Several eligible containers: "Personal" opens automatically and "Temporary" becomes
-  # # a manual switch target. Drop the "default:" line for a choice screen on every entry.
+  # # Several eligible containers: "Personal" opens automatically and "Temporary" is
+  # # offered by the toolbar button. Drop the "default:" line for a choice screen on every entry.
   # # "Temporary" is the reserved name for a throwaway.
   # - match: youtube.com
   #   open: [Personal, Temporary]

@@ -7,14 +7,14 @@ Write a rule for the sites you want a named container for. Everything else opens
 - A bare domain is the common case: it opens in a container named after it. Add detail for a different name, several domains in one container, or a choice between containers.
 - Single sign-on keeps working: identity providers stay in the container the login started from, so "Sign in with Google / Microsoft / Okta" does not break.
 - Sites you group together share one throwaway; an unrelated site gets a clean one.
-- A rule can offer several containers and let you pick; Ctrl+Shift+O reopens the tab in another of them.
+- A rule can offer several containers and let you pick; the toolbar button reopens the tab in another of them.
 - Known link redirectors are not isolated, and the tab closes itself if it strands you on one.
 - Optional per-site cookies and content scripts, applied in the routed container.
-- The toolbar button pauses routing in the container you are in: nothing is moved, and the sites seen while it is paused are recorded with the container each one would have gone to — so you can write the rule from what actually happened.
+- The toolbar button also shows the container and rule for the current tab, opens the config, and pauses routing in that container: nothing is moved, and the sites seen while it is paused are recorded with the container each one would have gone to — so you can write the rule from what actually happened.
 
 **How you configure it**
 
-There is no settings screen — the YAML file is the whole interface. You edit it in the add-on's own editor (about:addons → Configurable Containers → Preferences). Saving checks the file and applies it at once; an invalid config is refused.
+There is no settings screen — the YAML file is the whole interface. You edit it in the add-on's own editor (toolbar button → Edit config). Saving checks the file and applies it at once; an invalid config is refused.
 
 Your config follows your Firefox Account. An edit on one machine reaches every other machine signed into the same account through Firefox Sync, with nothing to turn on and no file to copy. The last edit wins, and if an incoming one replaces yours the editor offers the replaced text back.
 

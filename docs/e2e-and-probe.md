@@ -24,10 +24,11 @@ mechanics of L4/L5.
   does not run (`npm run test:realtime`, nightly), and cases there must not pass
   `ccGraceMs`: the point is that the bundle carries the shipped constant.
 
-- **The pause's toolbar button and badge have no L4 coverage and cannot.** WebDriver
-  cannot click a `browser_action` or read chrome UI. `test/e2e/pause.test.ts` drives the
-  options-page route instead, and since both call one `arm()` the uncovered surface is
-  the click itself. Do not add a build-time seed to arm a container:
+- **The toolbar button and badge have no L4 coverage and cannot.** WebDriver cannot click a
+  `browser_action` or read chrome UI. `panel.html` loads as a tab, but is then the active tab
+  itself, so there it can only ever describe a page that is not a website: what it offers is
+  L1's (`panelView`) and L3's (`picker.test.ts`), and its keyboard is checked by hand.
+  `test/e2e/pause.test.ts` drives the options page, which sends the same `cc-pause-toggle`. Do not add a build-time seed to arm a container:
   `__CC_NOTIFY_ECHO_TO__` already shows the cost (no test build is byte-equivalent to a
   packaged one), and arming by name would make the shipped extension capable of starting
   up with routing disabled.
@@ -187,8 +188,7 @@ mechanics of L4/L5.
   ordinary web content.
 - **The command relay is a DOM event injected into http(s) pages only**, so the driver
   must be parked on a probe-reported http(s) page first, and an unanswered command reads
-  as an *empty answer*, not an error. `commands.onCommand` cannot be driven at all
-  (chrome-level key events) — the reopen picker is L3-tested and its e2e case is `it.skip`.
+  as an *empty answer*, not an error.
 - **The probe's attributes land AFTER a navigation resolves** (`reportTab` awaits two
   `cookies.getAll` calls first) while server-rendered markup is there as the document
   parses, so asserting on both in one breath is a race. `awaitContainerTab` covers most
