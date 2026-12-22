@@ -287,7 +287,7 @@ until configured as `inherit`, which is already the workflow — Temporary Conta
 an equivalent exclusion list by hand. There is **no auth-flow auto-detection**; the sole
 user knows which domains need `inherit`.
 
-## Choice screen and reopen picker
+## Choice screen and toolbar panel
 
 - A **choice screen** appears when a multi-`open` rule without `default` resolves and the
   tab is not already in one of the eligible containers. It is **fully keyboard-driven —
@@ -300,8 +300,10 @@ user knows which domains need `inherit`.
   `Home`/`End` move the highlight, `Enter`/`Space` open, `Esc` closes the screen and
   leaves the page you were on alone. Modified keystrokes (`Ctrl+W`, `Alt+←`) stay the
   browser's.
-- The manual **reopen picker** is **restricted to the matching rule's `open` list**, which
-  is how a site restricts its escalation targets (`youtube.com` offers only `Personal`).
+- The **toolbar panel** reopens the current tab in another container, **restricted to the
+  matching rule's `open` list**. That is how a site restricts its escalation targets:
+  `open: [Temporary, Personal]` offers `Personal` and a new throwaway. A site no rule
+  matches offers nothing, since the next page load could route the tab away again.
 
 ## Single sign-on and shared redirectors
 
@@ -588,8 +590,6 @@ someone makes rather than forgets.
   directional form was floated but no real asymmetric case found.
 
 **Resolution details**
-- **Reopen picker for unmatched sites** — restricted to what when no rule matches? All
-  containers, or a pinned subset? Restriction is opt-in via `open` today.
 - **Multi-home default behavior** — whether a multi-`open` site should default to a choice
   screen or auto-open; deferred to daily use.
 - **Full-URL / path matching reach** — accepted, and live since match patterns shipped.

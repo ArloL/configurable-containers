@@ -96,10 +96,14 @@ because `test/fitness/` reads source with comments stripped).
   three recording types and why hydration normalizes rather than validates are argued where
   they are declared, in `pause.ts` and `pause-protocol.ts`: read those before changing a
   recorded field.
-- **Two arming paths, one `arm()`.** The toolbar button takes its container from the `Tab`
-  Firefox passes to `browserAction.onClicked`; the options page names one and the
-  background validates it. WebDriver cannot click a `browser_action`, so logic living
-  only in that handler has no end-to-end coverage — keep it a caller.
+- **Two pages pause, one message** (`cc-pause-toggle`, validated by the background): the
+  options page and the toolbar panel. WebDriver cannot click a `browser_action`, so keep
+  logic out of `panel.ts`.
+- **`panelView` (`panel-protocol.ts`) both renders the toolbar panel and authorises its
+  pick.** The background rebuilds it when the pick arrives, because the tab may have navigated
+  since. A popup's messages have no sender tab, so it reads the ACTIVE tab, and
+  `cc-panel-pick` names only a container. Setting `default_popup` also means Firefox never
+  fires `browserAction.onClicked`.
 - **`wireBackground` owns the single `runtime.onMessage` registration** and dispatches by
   `type`; siblings expose `handleMessage` and must return `undefined` synchronously
   for a message that is not theirs. A second `addListener` breaks the reply channel in

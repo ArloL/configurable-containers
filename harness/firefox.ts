@@ -50,10 +50,6 @@ const DEFAULT_LOCAL_DOMAINS = [
 ];
 
 export interface Session {
-  driver: WebDriver;
-  // The same browser through the auto-waiting API. `driver` stays for the one thing no
-  // Page can do — the reopen picker's chrome key chord in choice.test.ts, the only e2e use
-  // test/fitness/e2e-discipline.test.ts allows.
   browser: BrowserSession;
   serverUrl: string;
   // The profile directory this browser was launched into: the token the reaper identifies
@@ -338,7 +334,6 @@ export async function launch(opts: LaunchOptions = {}): Promise<Session> {
 
   let closed = false;
   return {
-    driver,
     browser: new BrowserSession(driver),
     serverUrl: server.url,
     profileDir,

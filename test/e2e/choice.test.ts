@@ -8,7 +8,7 @@ import "../../harness/browser/matchers";
 
 const CHOICE_URL = ccExtensionUrl("choice.html");
 
-describe("choice screen + reopen picker (real Firefox, CC + probe)", () => {
+describe("choice screen (real Firefox, CC + probe)", () => {
   let firefox: Session;
   let serverPort: string;
 

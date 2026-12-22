@@ -11,8 +11,8 @@ Node 26, which is what CI builds and verifies the checksum on.
 dist/configurable-containers-{{version}}.xpi then matches the submitted file byte
 for byte — not a signed copy, which is repacked.
 
-esbuild bundles three TypeScript entry points into background.js, options.js and
-choice.js, unminified. The only other edit is the version, plus the id, name and
+esbuild bundles four TypeScript entry points into background.js, options.js,
+choice.js and panel.js, unminified. The only other edit is the version, plus the id, name and
 update_url on the dev channel.
 
 WHAT IT DOES
@@ -32,7 +32,7 @@ PERMISSIONS
 - contextualIdentities, tabs — create/query/remove containers and tabs.
 - storage — storage.local holds the config; the disposer's note of when each
   temporary container went empty; and the pause recordings — the sites seen while
-  the toolbar button has routing paused, with the container each would have gone
+  the user has routing paused, with the container each would have gone
   to. storage.sync holds a mirror of the config text only; see WHERE DATA GOES.
 - webNavigation — a "view-source:" load reaches webRequest wearing the INNER url,
   so the blocking listener would reopen it elsewhere and lose the wrapper.

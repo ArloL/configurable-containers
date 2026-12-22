@@ -38,15 +38,20 @@ one when nothing matches, and keeping single-sign-on flows from breaking on the 
 How domains map to containers is defined in a single user configuration. See
 [CONFIG.md](CONFIG.md) for the design.
 
+### The toolbar button
+
+It opens a panel for the current tab: the container it is in, the rule that matches, the
+containers that rule lets you reopen it in, a pause, and a link to the config.
+
 ### Working out what a flow needs
 
 Some flows — a checkout that hands off to a payment provider, a login that bounces through
 several identity hosts — break the first time, because a domain nobody has configured gets
 isolated into a fresh container and the session is lost.
 
-Before entering a flow you don't trust, **pause** the container you are in: the toolbar
-button does it for the current tab, and the options page lists every container that has
-tabs open. While paused, CC routes nothing inside that container, so the flow completes —
+Before entering a flow you don't trust, **pause** the container you are in: the
+toolbar button's panel does it for the current tab, and the options page lists every
+container that has tabs open. While paused, CC routes nothing inside that container, so the flow completes —
 and it records each site it saw with the action it would have taken. Afterwards the
 recording sits beside the config editor, so you can read off the hosts that mattered and
 write the rules yourself. CC never proposes one.
@@ -90,12 +95,12 @@ npm ci
 npm run package -- <version>   # -> dist/configurable-containers-<version>.xpi
 ```
 
-That is the whole build. `npm run package` bundles the three entry points
-(`src/extension/background.ts`, `options.ts`, `choice.ts`) with esbuild — **unminified** —
-and stages them, with `extensions/cc/manifest.json` and the two HTML pages, into
+That is the whole build. `npm run package` bundles the four entry points
+(`src/extension/background.ts`, `options.ts`, `choice.ts`, `panel.ts`) with esbuild — **unminified** —
+and stages them, with `extensions/cc/manifest.json` and the three HTML pages, into
 `dist/cc/`, stamping the version there so the tracked manifest keeps a placeholder. Only
-`background.js`, `options.js` and `choice.js` are generated; everything else is copied
-verbatim.
+`background.js`, `options.js`, `choice.js` and `panel.js` are generated; everything else is
+copied verbatim.
 
 **Reproducible.** The archive is written with [fflate](https://github.com/101arrowz/fflate)
 rather than a system `zip`, so the deflate implementation is pinned by `package-lock.json`
