@@ -18,7 +18,7 @@ export interface PickerOptions {
 }
 
 export interface Picker {
-  // Called by the engine's onChoice and by the reopen-picker command.
+  // Called by the engine's onChoice.
   showChoice(tabId: number, url: string, options: string[]): Promise<void>;
   // The wiring owns the single runtime.onMessage registration and dispatches to this.
   // Returns undefined SYNCHRONOUSLY for a message that is not ours: in Firefox an async
@@ -27,15 +27,13 @@ export interface Picker {
   handleMessage(msg: unknown, sender: MessageSender): Promise<PickResponse | PanelView | null> | undefined;
 }
 
-const REOPEN_PICKER_COMMAND = "reopen-picker";
-
 function containerToTarget(container: string): Target {
   return container === TEMPORARY ? { kind: "temporary" } : { kind: "permanent", name: container };
 }
 
-// Owns the choice screen, the reopen picker and the toolbar panel's answers. A selection
-// from any of them goes through the engine's F1-guarded `reopen` — the picker never reopens a
-// tab by hand. See the choice-screen design spec §2.
+// Owns the choice screen and the toolbar panel's answers. A selection from either goes
+// through the engine's F1-guarded `reopen` — the picker never reopens a tab by hand. See the
+// choice-screen design spec §2.
 export function createPicker(opts: PickerOptions): Picker {
   const { port, config, deps, reopen, isPaused } = opts;
 
@@ -108,19 +106,6 @@ export function createPicker(opts: PickerOptions): Picker {
       }
     })();
   }
-
-  port.onCommand((name) => {
-    if (name !== REOPEN_PICKER_COMMAND) return;
-    void (async () => {
-      const tab = await port.getActiveTab();
-      if (!tab) return;
-      const rule = deps.matchRule(tab.url, config.rules);
-      // Only a multi-open rule has anything to choose; everything else is a no-op (the
-      // unmatched case is undecided per CONFIG.md).
-      if (!rule || rule.action.kind !== "open" || rule.action.containers.length < 2) return;
-      await showChoice(tab.id, tab.url, rule.action.containers);
-    })();
-  });
 
   return { showChoice, handleMessage };
 }

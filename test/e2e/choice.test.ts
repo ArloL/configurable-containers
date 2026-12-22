@@ -214,38 +214,4 @@ describe("choice screen + reopen picker (real Firefox, CC + probe)", () => {
     expect(tabs.some((tab) => tab.url === articleUrl), "the article is untouched").toBe(true);
     expect(tabs.some((tab) => tab.url.startsWith(multiOpenUrl)), "nothing was opened").toBe(false);
   });
-
-  // SKIPPED: `commands.onCommand` fires only on browser-CHROME key events, which Selenium
-  // cannot synthesize (W3C actions deliver to web content). The handler logic is covered by
-  // the L3 picker test, and the shared choice page and reopen by the two cases above.
-  // Re-enable when a chrome-key-capable driver is available. Design spec §8.
-  it.skip("reopen picker: command on a default-Temporary tab offers the rule's list and reopens into Personal", async () => {
-    const url = `http://youtube.example:${serverPort}/`;
-    await navFreshTab(url);
-    // Routes to a fresh tmp (default Temporary) — wait for it to settle.
-    const { name: containerName } = await awaitContainerTab(firefox.browser, url);
-    expect(containerName).toMatch(/^tmp/);
-
-    // Invoke the reopen-picker keyboard command.
-    await firefox.driver
-      .actions()
-      .keyDown(Key.CONTROL)
-      .keyDown(Key.SHIFT)
-      .sendKeys("o")
-      .keyUp(Key.SHIFT)
-      .keyUp(Key.CONTROL)
-      .perform();
-    const choice = await awaitChoicePage();
-
-    // The picker is restricted to the rule's open list.
-    const containers = await Promise.all(
-      (await choice.locator("[data-cc-option]").all()).map((o) => o.getAttribute("data-container")),
-    );
-    expect(containers.sort((a, b) => String(a).localeCompare(String(b)))).toEqual(["Personal", "Temporary"]);
-
-    await choice.keyboard.press(await optionKeyFor(choice, "Personal"));
-
-    const { name: after } = await awaitContainerTab(firefox.browser, url);
-    expect(after).toBe("Personal");
-  });
 });

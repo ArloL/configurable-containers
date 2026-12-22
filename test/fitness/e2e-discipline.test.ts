@@ -26,13 +26,10 @@ describe("fitness — e2e drives the browser through harness/browser", () => {
     expect(e2e.length).toBeGreaterThan(10);
   });
 
-  it("reaches for `driver` only where the protocol has nothing to offer", () => {
+  it("never reaches for `driver`", () => {
     // A Page acts through its own window handle; `driver` acts through whichever one
-    // Selenium was left on, which after a reopen or a close is not a window at all. The
-    // exception is the reopen picker's chord: `commands.onCommand` fires on browser-CHROME
-    // key events, so it is `driver.actions()` or nothing, and the case is skipped anyway.
-    const offenders = filesMatching(e2e, /\bdriver\b/).map((f) => f.path);
-    expect(offenders).toEqual(["test/e2e/choice.test.ts"]);
+    // Selenium was left on, which after a reopen or a close is not a window at all.
+    expect(filesMatching(e2e, /\bdriver\b/)).toEqual([]);
   });
 
   it("contains no fixed wait outside the one that is a measurement", () => {

@@ -143,7 +143,6 @@ const unpriceable: Record<string, string> = {
     "the floor itself, and it is the thing being compared: pricing it would be circular.",
   "browser_specific_settings.gecko.data_collection_permissions.required":
     "the list of data categories the add-on collects. BCD prices the key; the categories are a value, and CC's is the single entry `none`.",
-  "commands.reopen-picker": "the command's own name. BCD prices `commands` and its shape, not the names an extension picks.",
   "permissions.<all_urls>":
     "a host permission rather than an API permission. BCD prices the named permissions under `manifest.permissions`; a match pattern is a value, and it has been legal for as long as MV2 has.",
 };
@@ -250,7 +249,6 @@ describe("fitness — the declared Firefox floor covers what the build needs", (
     // below are unsupported at every Android version and NOTHING routes: the loudest form of
     // the silent failure this file is about, bought to quiet a linter.
     expect(desktopOnly).toEqual([
-      "commands.onCommand.addListener",
       "contextualIdentities.create",
       "contextualIdentities.get",
       "contextualIdentities.query",

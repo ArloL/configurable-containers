@@ -133,14 +133,6 @@ function fakeBrowser() {
       // or a `npm run manual` run where it never is.
       _sendRejects: false,
     },
-    commands: {
-      onCommand: {
-        addListener: (fn: (name: string) => void) => {
-          f.commands._onCommand = fn;
-        },
-      },
-      _onCommand: null as ((name: string) => void) | null,
-    },
     storage: {
       local: {
         get: async (key: string) => (key in f.storage._local ? { [key]: f.storage._local[key] } : {}),
@@ -499,16 +491,6 @@ describe("createBrowserPort — remaining delegations", () => {
       { msg: { type: "cc-pick" }, sender: { tabId: 4 } },
       { msg: { type: "cc-pick" }, sender: { tabId: undefined } },
     ]);
-  });
-
-  it("onCommand forwards the command name", () => {
-    const port = createBrowserPort();
-    const seen: string[] = [];
-    port.onCommand((name) => void seen.push(name));
-
-    f.commands._onCommand!("cc-reopen");
-
-    expect(seen).toEqual(["cc-reopen"]);
   });
 
   it("getActiveTab maps the first result and answers null when there is none", async () => {

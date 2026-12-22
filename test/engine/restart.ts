@@ -82,11 +82,6 @@ function aSessionPort(port: BrowserPort): { port: BrowserPort; stop: () => void 
       // free for the live one, as wiring's dispatcher does for a message it does not own.
       port.onMessage((msg, sender) => (live ? handler(msg, sender) : undefined));
     },
-    onCommand(handler) {
-      port.onCommand((name) => {
-        if (live) handler(name);
-      });
-    },
   };
 
   return { port: sessionPort, stop: () => void (live = false) };

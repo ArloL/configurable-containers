@@ -22,12 +22,10 @@ describe("fitness — the run that says green ran everything", () => {
 
   it("skips exactly the documented cases, and no others", () => {
     // TESTING.md states the suite "skips nothing" and backs it up by EXCLUDING the
-    // realtime cases by filename rather than skipping them. The single exception is the
-    // reopen picker's e2e: `commands.onCommand` is a chrome-level key event that
-    // WebDriver cannot deliver at all, so the case is kept as an executable description
-    // of what the L3 test already pins (docs/e2e-and-probe.md, "what the driver cannot do").
+    // realtime cases by filename rather than skipping them. There is one exception,
+    // argued below.
     //
-    // There was a second: options.test.ts's config-save case, unobservable on a build where
+    // There was another: options.test.ts's config-save case, unobservable on a build where
     // `runtime.reload()` does not bring a temporarily installed extension back (140.14.0esr).
     // It went away by removing the reload rather than the case — a save applies its config in
     // place now, so the case runs on every channel.
@@ -43,7 +41,7 @@ describe("fitness — the run that says green ran everything", () => {
     const skips = filesMatching(tests, /\b(it|test|describe)\.skip\s*\(|\b\w+\.skip\s*\(\s*\)/).map(
       (f) => f.path,
     );
-    expect(skips).toEqual(["test/e2e/choice.test.ts", "test/e2e/site-association.test.ts"]);
+    expect(skips).toEqual(["test/e2e/site-association.test.ts"]);
   });
 
   it("keeps the realtime cases out of `npm test` by filename, not by a skip", () => {

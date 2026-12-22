@@ -34,11 +34,5 @@
   "browser_action": {
     "default_title": "Configurable Containers",
     "default_popup": "panel.html"
-  },
-  "commands": {
-    "reopen-picker": {
-      "suggested_key": { "default": "Ctrl+Shift+O" },
-      "description": "Reopen this tab in a container"
-    }
   }
 }

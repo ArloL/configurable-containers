@@ -182,10 +182,6 @@ export function createBrowserPort(): BrowserPort {
       browser.runtime.onMessage.addListener((msg, sender) => handler(msg, { tabId: sender.tab?.id }) as never);
     },
 
-    onCommand(handler) {
-      browser.commands.onCommand.addListener((name) => handler(name));
-    },
-
     async getActiveTab(): Promise<Tab | null> {
       const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       const t = tabs[0];
