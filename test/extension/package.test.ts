@@ -50,6 +50,8 @@ describe("packageExtension", () => {
       expect(existsSync(path.join(stageDir, "background.js"))).toBe(true);
       expect(existsSync(path.join(stageDir, "options.js"))).toBe(true);
       expect(existsSync(path.join(stageDir, "options.html"))).toBe(true);
+      expect(existsSync(path.join(stageDir, "panel.js"))).toBe(true);
+      expect(existsSync(path.join(stageDir, manifest.browser_action.default_popup ?? "no popup"))).toBe(true);
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

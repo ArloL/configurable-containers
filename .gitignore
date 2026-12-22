@@ -11,6 +11,7 @@ reports/
 extensions/cc/background.js
 extensions/cc/choice.js
 extensions/cc/options.js
+extensions/cc/panel.js
 
 # Packaged xpi + staged extension (npm run package)
 dist/

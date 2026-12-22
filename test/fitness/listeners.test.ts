@@ -24,7 +24,6 @@ const events = [
   "onBeforeSendHeaders",
   "onMessage",
   "onCommand",
-  "onActionClicked",
 ] as const;
 
 // `port.ts` declares them and `browser-port.ts` implements them; neither is a caller.
@@ -75,7 +74,6 @@ describe("fitness — one browser event, one registration", () => {
       onMessage: ["src/extension/wiring.ts"],
 
       onCommand: ["src/engine/picker.ts"],
-      onActionClicked: ["src/engine/pause.ts"],
     });
   });
 

@@ -7,6 +7,7 @@ const OUTDIR = path.resolve(HERE, "../extensions/cc");
 const ENTRY = path.resolve(HERE, "../src/extension/background.ts");
 const CHOICE_ENTRY = path.resolve(HERE, "../src/extension/choice.ts");
 const OPTIONS_ENTRY = path.resolve(HERE, "../src/extension/options.ts");
+const PANEL_ENTRY = path.resolve(HERE, "../src/extension/panel.ts");
 const OUTFILE = path.resolve(OUTDIR, "background.js");
 
 // The test config (used by e2e tests). The manual launcher injects the user's real
@@ -33,7 +34,7 @@ rules:
 // the SAME number the bundle carries, rather than a copy of it that could drift.
 export const PRODUCTION_GRACE_MS = 300000;
 
-// One classic script Firefox can load as an MV2 background, plus the choice-page script.
+// One classic script Firefox can load as an MV2 background, plus one script per page.
 // Returns the background path; the harness installs the whole directory.
 export async function buildExtension(
   opts: {
@@ -48,7 +49,7 @@ export async function buildExtension(
   } = {},
 ): Promise<string> {
   await build({
-    entryPoints: [ENTRY, CHOICE_ENTRY, OPTIONS_ENTRY],
+    entryPoints: [ENTRY, CHOICE_ENTRY, OPTIONS_ENTRY, PANEL_ENTRY],
     bundle: true,
     outdir: OUTDIR,
     format: "iife",

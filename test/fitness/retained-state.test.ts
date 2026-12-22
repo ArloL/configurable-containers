@@ -81,6 +81,11 @@ const RETAINED: Retained[] = [
   // cost of it being short is a fresh-tab page missing from it, not memory.
   { where: "src/engine/supersede.ts", name: "EMPTY_PAGES", bound: "literal" },
 
+  // --- page-lived: the panel's document, gone when it closes ---------------------------
+  { where: "src/extension/panel.ts", name: "selectable", bound: "one rule's containers; replaced by each render" },
+  { where: "src/extension/panel.ts", name: "items", bound: "one row per selectable; replaced by each render" },
+  { where: "src/extension/panel.ts", name: "bindings", bound: "at most two keys per selectable; replaced by each render" },
+
   // --- session-lived, and emptied ------------------------------------------------------
   {
     where: "src/engine/engine.ts",

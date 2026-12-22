@@ -32,14 +32,14 @@ export default defineConfig({
       enabled: true,
       provider: "v8",
       include: ["src/**/*.ts"],
-      // Three files no deterministic level can reach, each for a reason that is a fact
+      // Four files no deterministic level can reach, each for a reason that is a fact
       // about the platform rather than a gap to close:
       //
       //   - `background.ts` is the MV2 entry point. Its listeners must register
       //     synchronously as the file evaluates, so it is a call to `wireBackground`
       //     plus an async tail — and the L3 restart harness drives that same function
       //     directly, which is the whole reason it is a function.
-      //   - `choice.ts` and `options.ts` are DOM. There is no jsdom in this repo, so
+      //   - `choice.ts`, `options.ts` and `panel.ts` are DOM. There is no jsdom in this repo, so
       //     they have no level below L4; the parts of them that could be decided
       //     without a document already were (`picker-protocol.ts`, at 100%).
       //
@@ -49,6 +49,7 @@ export default defineConfig({
         "src/extension/background.ts",
         "src/extension/choice.ts",
         "src/extension/options.ts",
+        "src/extension/panel.ts",
       ],
       // lcov is what SonarCloud imports (sonar.javascript.lcov.reportPaths). Without it the
       // scan still succeeds and reports 0% coverage, which is worse than no gate at all.
@@ -56,7 +57,7 @@ export default defineConfig({
       reportsDirectory: "reports/coverage",
       thresholds: {
         // 100 everywhere, and a floor rather than a target: every line and branch of
-        // `src/` outside the three files above is reached by an L1-L3 case. What that
+        // `src/` outside the four files above is reached by an L1-L3 case. What that
         // buys is a failure that NAMES the new code nothing reaches, on the push that
         // writes it — a threshold set below the measurement absorbs the first few in
         // silence and only fails once someone has written several.

@@ -615,48 +615,6 @@ describe("pause — lifetime", () => {
   });
 });
 
-describe("pause — the toolbar button", () => {
-  it("arms the container of the tab Firefox hands the click, and says which", async () => {
-    const browser = aFakeBrowser();
-    const shop = browser.addContainerNamed({ name: "tmp3" });
-    const tab = browser.existingTab({ url: "https://shop.test/", cookieStoreId: shop.cookieStoreId });
-    const pause = createPause({ port: browser.port, clock: aFakeClock().clock });
-
-    await browser.clicksAction(tab);
-
-    expect(pause.isPaused(shop.cookieStoreId)).toBe(true);
-    // The badge only ever reaches "1", so the toast is the one thing that names tmp3 —
-    // and the user has no other way to confirm they hit the container they meant.
-    expect(browser.notifications[0]!.message).toContain("tmp3");
-  });
-
-  it("a second click resumes routing", async () => {
-    const browser = aFakeBrowser();
-    const shop = browser.addContainerNamed({ name: "tmp3" });
-    const tab = browser.existingTab({ url: "https://shop.test/", cookieStoreId: shop.cookieStoreId });
-    const pause = createPause({ port: browser.port, clock: aFakeClock().clock });
-
-    await browser.clicksAction(tab);
-    await browser.clicksAction(tab);
-
-    expect(pause.isPaused(shop.cookieStoreId)).toBe(false);
-    expect(browser.notifications).toHaveLength(2);
-    expect(browser.notifications[1]!.message).toContain("tmp3");
-  });
-
-  it("refuses the default container out loud", async () => {
-    const browser = aFakeBrowser();
-    const tab = browser.existingTab({ url: "https://shop.test/", cookieStoreId: "firefox-default" });
-    const pause = createPause({ port: browser.port, clock: aFakeClock().clock });
-
-    await browser.clicksAction(tab);
-
-    // A silent no-op is the worst outcome for a control reached for under time pressure.
-    expect(pause.isPaused("firefox-default")).toBe(false);
-    expect(browser.notifications[0]!.message).toContain("default container");
-  });
-});
-
 describe("pause — arming twice, and disarming what is not there", () => {
   it("treats a second arm of the same container as the state it already is in", async () => {
     const browser = aFakeBrowser();
@@ -810,22 +768,6 @@ describe("pause — what a failing browser call must not break", () => {
     // storage failure here would otherwise be an unhandled rejection ON A NAVIGATION. What
     // is lost is the write, not the row: the next new host writes the whole state again.
     expect(pause.snapshot().recordings[0]!.hosts[0]!.host).toBe("pay.test");
-  });
-
-  it("survives a storage write that fails under the toolbar button", async () => {
-    const browser = aFakeBrowser();
-    const shop = browser.addContainerNamed({ name: "tmp3" });
-    const tab = browser.existingTab({ url: "https://shop.test/", cookieStoreId: shop.cookieStoreId });
-    const pause = createPause({ port: browser.port, clock: aFakeClock().clock });
-    browser.storageWritesFail(true);
-
-    await browser.clicksAction(tab);
-    await browser.settle();
-
-    // The click handler floats its promise, as everything reached from a browser event
-    // here does. Without the catch this is an unhandled rejection, and in Firefox that is
-    // the background context taking the failure rather than the feature.
-    expect(pause.isPaused(shop.cookieStoreId)).toBe(true);
   });
 
   it("survives a storage write that fails while disarming an emptied container", async () => {

@@ -87,11 +87,6 @@ function aSessionPort(port: BrowserPort): { port: BrowserPort; stop: () => void 
         if (live) handler(name);
       });
     },
-    onActionClicked(handler) {
-      port.onActionClicked((tab) => {
-        if (live) handler(tab);
-      });
-    },
   };
 
   return { port: sessionPort, stop: () => void (live = false) };

@@ -108,8 +108,6 @@ export interface MockPort {
   receivesMessage(msg: unknown, from?: Tab): Promise<unknown>;
   /** Fires browser.commands.onCommand. */
   receivesCommand(name: string): Promise<void>;
-  /** Fires browser.browserAction.onClicked with the tab Firefox would hand it. */
-  clicksAction(tab: Tab): Promise<void>;
 
   // Arranged conditions.
   macAssigns(url: string, value: unknown): void;
@@ -197,7 +195,6 @@ export function aFakeBrowser(): MockPort {
   const headersHs: ((d: HeadersDetails) => Promise<BlockingHeadersResponse | void>)[] = [];
   const messageHs: ((msg: unknown, sender: MessageSender) => unknown)[] = [];
   const commandHs: ((name: string) => void)[] = [];
-  const actionClickedHs: ((tab: Tab) => void)[] = [];
   let activeTab: Tab | null = null;
   let badgeText = "";
   const cookieStore = new Map<string, Map<string, Cookie>>(); // storeId -> name -> cookie
@@ -368,9 +365,6 @@ export function aFakeBrowser(): MockPort {
       // shipped build, and the send it makes in a test build is floated).
       decisions.push(e);
     },
-    onActionClicked(h) {
-      actionClickedHs.push(h);
-    },
     async setBadge(text) {
       badgeText = text;
     },
@@ -486,10 +480,6 @@ export function aFakeBrowser(): MockPort {
     },
     async receivesCommand(name) {
       for (const h of commandHs) h(name);
-      await yieldTurn();
-    },
-    async clicksAction(tab) {
-      for (const h of actionClickedHs) h(tab);
       await yieldTurn();
     },
     activeTabIs(tab) {

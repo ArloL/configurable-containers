@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Configurable Containers</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 14px sans-serif; width: 22em; margin: 0; padding: 12px; background: Canvas; color: CanvasText; }
+    p { margin: 4px 0; overflow-wrap: anywhere; }
+    h1 { font-size: 15px; margin: 0 0 6px; overflow-wrap: anywhere; }
+    h2 { font-size: 13px; margin: 12px 0 4px; }
+    [hidden] { display: none !important; }
+    #cc-note, #cc-status, #cc-unavailable { opacity: 0.8; font-size: 13px; }
+    #cc-options { list-style: none; padding: 0; margin: 0; }
+    #cc-options li {
+      display: flex; align-items: baseline; gap: 10px;
+      padding: 6px 8px; border-radius: 4px; border: 1px solid transparent;
+      overflow-wrap: anywhere;
+    }
+    #cc-options li[data-cc-option] { cursor: pointer; }
+    #cc-options li[data-cc-option]:hover { background: color-mix(in srgb, CanvasText 10%, Canvas); }
+    /* Not :focus-visible — the focused option is where Enter goes, however focus arrived. */
+    #cc-options li:focus {
+      background: color-mix(in srgb, #4a6cf7 25%, Canvas); border-color: #4a6cf7; outline: none;
+    }
+    #cc-options li[aria-disabled="true"] { opacity: 0.6; }
+    .cc-key {
+      font-family: monospace; font-size: 12px; min-width: 1.4em; text-align: center;
+      padding: 1px 5px; border: 1px solid GrayText; border-radius: 3px;
+    }
+    #cc-actions { border-top: 1px solid GrayText; margin-top: 12px; padding-top: 8px; }
+    #cc-actions button { display: block; width: 100%; font: inherit; text-align: start; padding: 6px 8px; margin: 4px 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1 id="cc-site" hidden></h1>
+  <p id="cc-container"></p>
+  <p id="cc-rule" hidden></p>
+  <p id="cc-note" hidden></p>
+  <section id="cc-choices" hidden>
+    <h2 id="cc-choices-title">Reopen this tab in</h2>
+    <ul id="cc-options" role="listbox" aria-labelledby="cc-choices-title"></ul>
+  </section>
+  <div id="cc-actions">
+    <button id="cc-pause" type="button" hidden></button>
+    <p id="cc-unavailable" hidden></p>
+    <button id="cc-config" type="button">Edit config…</button>
+  </div>
+  <p id="cc-status" role="status" hidden></p>
+  <script src="panel.js"></script>
+</body>
+</html>
