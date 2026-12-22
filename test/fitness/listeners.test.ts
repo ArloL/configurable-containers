@@ -23,7 +23,6 @@ const events = [
   "onTabUpdated",
   "onBeforeSendHeaders",
   "onMessage",
-  "onCommand",
 ] as const;
 
 // `port.ts` declares them and `browser-port.ts` implements them; neither is a caller.
@@ -73,7 +72,6 @@ describe("fitness — one browser event, one registration", () => {
       // dispatches by `type`; siblings expose `handleMessage`.
       onMessage: ["src/extension/wiring.ts"],
 
-      onCommand: ["src/engine/picker.ts"],
     });
   });
 

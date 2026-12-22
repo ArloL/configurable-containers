@@ -106,8 +106,6 @@ export interface MockPort {
    * the message came from; omit it for a sender that is not a tab.
    */
   receivesMessage(msg: unknown, from?: Tab): Promise<unknown>;
-  /** Fires browser.commands.onCommand. */
-  receivesCommand(name: string): Promise<void>;
 
   // Arranged conditions.
   macAssigns(url: string, value: unknown): void;
@@ -194,7 +192,6 @@ export function aFakeBrowser(): MockPort {
   const onTabUpdatedHs: ((tab: Tab, info: TabUpdateInfo) => void)[] = [];
   const headersHs: ((d: HeadersDetails) => Promise<BlockingHeadersResponse | void>)[] = [];
   const messageHs: ((msg: unknown, sender: MessageSender) => unknown)[] = [];
-  const commandHs: ((name: string) => void)[] = [];
   let activeTab: Tab | null = null;
   let badgeText = "";
   const cookieStore = new Map<string, Map<string, Cookie>>(); // storeId -> name -> cookie
@@ -345,9 +342,6 @@ export function aFakeBrowser(): MockPort {
     onMessage(h) {
       messageHs.push(h);
     },
-    onCommand(h) {
-      commandHs.push(h);
-    },
     async getActiveTab() {
       return activeTab;
     },
@@ -477,10 +471,6 @@ export function aFakeBrowser(): MockPort {
         if (reply !== undefined) return reply;
       }
       return undefined;
-    },
-    async receivesCommand(name) {
-      for (const h of commandHs) h(name);
-      await yieldTurn();
     },
     activeTabIs(tab) {
       activeTab = tab;

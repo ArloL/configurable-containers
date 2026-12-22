@@ -250,9 +250,6 @@ export interface BrowserPort {
   // it is not.
   onMessage(handler: (msg: unknown, sender: MessageSender) => unknown): void;
 
-  // Reopen picker keyboard command (manifest "commands").
-  onCommand(handler: (name: string) => void): void;
-
   getActiveTab(): Promise<Tab | null>;
 
   getURL(path: string): string;

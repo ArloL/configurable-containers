@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { aFakeBrowser, DEFAULT_WINDOW_ID, type MockPort } from "./mock-port";
+import { aFakeBrowser, type MockPort } from "./mock-port";
 import { createPicker } from "../../src/engine/picker";
 import { decodePayload } from "../../src/extension/picker-protocol";
 import { parseConfig } from "../../src/config/parse";
@@ -195,63 +195,6 @@ describe("picker — a selection (cc-pick)", () => {
     // "I will answer this", claiming the reply channel from the sibling the message was
     // actually for. Only a synchronous undefined leaves it free.
     expect(picker.handleMessage({ type: "cc-pause-status" }, {})).toBeUndefined();
-  });
-});
-
-describe("picker — reopen picker (command flow)", () => {
-  it("offers the active tab's rule containers, without disturbing the page it is on", async () => {
-    const browser = aFakeBrowser();
-    const tab = browser.existingTab({ url: "http://figma.example:1234/", cookieStoreId: "firefox-default", active: true });
-    browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
-
-    await browser.receivesCommand("reopen-picker");
-
-    expect(browser.openedTabs).toHaveLength(1);
-    expect(browser.openedTabs[0]!.windowId).toBe(DEFAULT_WINDOW_ID);
-    expect(browser.closedTabIds).toEqual([]);
-    expect(decodeChoiceUrl(browser.openedTabs[0]!.url)).toEqual({
-      url: "http://figma.example:1234/",
-      options: ["Personal", "Work"],
-    });
-  });
-
-  it("does nothing for a single-open rule (nothing to choose)", async () => {
-    const browser = aFakeBrowser();
-    const tab = browser.existingTab({ url: "http://work.example:1234/", cookieStoreId: "firefox-default" });
-    browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
-
-    await browser.receivesCommand("reopen-picker");
-
-    expect(browser.openedTabs).toEqual([]);
-  });
-
-  it("does nothing when no rule matches (the undecided unmatched case)", async () => {
-    const browser = aFakeBrowser();
-    const tab = browser.existingTab({ url: "http://nomatch.example:1234/", cookieStoreId: "firefox-default" });
-    browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
-
-    await browser.receivesCommand("reopen-picker");
-
-    expect(browser.openedTabs).toEqual([]);
-  });
-
-  it("does nothing when there is no active tab", async () => {
-    const browser = aFakeBrowser();
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
-    await browser.receivesCommand("reopen-picker");
-    expect(browser.openedTabs).toEqual([]);
-  });
-
-  it("ignores an unknown command name", async () => {
-    const browser = aFakeBrowser();
-    const tab = browser.existingTab({ url: "http://figma.example:1234/", cookieStoreId: "firefox-default" });
-    browser.activeTabIs(tab);
-    createPicker({ port: browser.port, config, deps, reopen: fakeReopen().reopen, isPaused: () => false });
-    await browser.receivesCommand("something-else");
-    expect(browser.openedTabs).toEqual([]);
   });
 });
 
