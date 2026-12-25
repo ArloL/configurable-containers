@@ -27,6 +27,7 @@ jobs:
     # resolves it to the empty string and fails inside the scanner on authentication
     # rather than on anything naming the cause.
     environment: sonarcloud
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -67,6 +68,7 @@ jobs:
     # ourselves if necessary
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
     - run: echo "Use this job as the required status check of this workflow"
     - name: Check that all jobs were successful
