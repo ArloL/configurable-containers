@@ -108,7 +108,7 @@ jobs:
         node-version-file: .tool-versions
     - run: npm ci
     - id: version
-      uses: ArloL/calver-tag-action@f7702145db7e3715b0f8c4901985e34c28e21db0 # v2612.0.105
+      uses: ArloL/calver-tag-action@3f79f97c36c46c784cec217465cdf4c3efabc794 # v2612.0.112
     - # BUILD_TIMESTAMP exactly as release.yaml captures it: zip records mtimes, so the
       # build is only reproducible against a known instant, and the source archive has no
       # .git for anyone to derive one from. `sign:dev` packages before it signs, so this
