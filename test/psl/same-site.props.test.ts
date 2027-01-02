@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { sameSite } from "../../src/psl/same-site";
 
 // A small pool of real-ish hosts spanning several registrable domains + a null case.
@@ -17,20 +17,20 @@ const hostPool = [
 const arbUrl = fc.constantFrom(...hostPool);
 
 describe("sameSite — properties", () => {
-  it("reflexive for real URLs", () => {
-    fc.assert(fc.property(arbUrl, (u) => {
+  it("reflexive for real URLs", async () => {
+    await fc.assert(fc.property(arbUrl, (u) => {
       expect(sameSite(u, u)).toBe(true);
     }));
   });
 
-  it("symmetric", () => {
-    fc.assert(fc.property(arbUrl, arbUrl, (a, b) => {
+  it("symmetric", async () => {
+    await fc.assert(fc.property(arbUrl, arbUrl, (a, b) => {
       expect(sameSite(a, b)).toBe(sameSite(b, a));
     }));
   });
 
-  it("total: never throws on arbitrary strings", () => {
-    fc.assert(fc.property(fc.string(), fc.string(), (a, b) => {
+  it("total: never throws on arbitrary strings", async () => {
+    await fc.assert(fc.property(fc.string(), fc.string(), (a, b) => {
       expect(() => sameSite(a, b)).not.toThrow();
     }));
   });
