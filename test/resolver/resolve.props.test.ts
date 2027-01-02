@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { resolve } from "../../src/resolver/resolve";
 import { realMatchers, aConfigOf, aNavigation, host, theDefaultContainer, aThrowaway, theContainerNamed } from "./helpers";
 import type { Rule, Group, ContainerRef } from "../../src/resolver/types";
@@ -18,7 +18,7 @@ const arbContainer: fc.Arbitrary<ContainerRef> = fc.oneof(
 const arbAction = fc.oneof(
   fc.record({
     kind: fc.constant("open" as const),
-    // Explicit type argument: fast-check 4 infers `const` type parameters, so a bare
+    // Explicit type argument: fast-check infers `const` type parameters, so a bare
     // call yields readonly tuples that don't fit Action's mutable, non-empty `containers`.
     containers: fc.constantFrom<[string, ...string[]]>(["X"], ["Temporary"], ["Personal", "Work"]),
   }),
@@ -78,8 +78,8 @@ describe("resolve — properties", () => {
   // F5 is "scan in order, take first", which is two claims: what a matching rule at the
   // head does to everything under it, and what a rule that does NOT match does — nothing.
   // Together they are what a precedence bug breaks, and each dies to the opposite mistake.
-  it("F5: a rule matching at the head decides, whatever rules follow it", () => {
-    fc.assert(
+  it("F5: a rule matching at the head decides, whatever rules follow it", async () => {
+    await fc.assert(
       fc.property(arbUrl, arbUrl, arbAction, fc.array(arbRule, { maxLength: 5 }), arbGroups, (from, to, action, tail, groups) => {
         const head = aRuleMatching(to, action);
         // Rules are also read for the page the tab is on, since leaving a sign-in page keeps
@@ -96,8 +96,8 @@ describe("resolve — properties", () => {
     );
   });
 
-  it("F5: a rule that does not match shadows nothing below it", () => {
-    fc.assert(
+  it("F5: a rule that does not match shadows nothing below it", async () => {
+    await fc.assert(
       fc.property(arbUrl, arbUrl, arbAction, fc.array(arbRule, { maxLength: 5 }), arbGroups, (from, to, action, rules, groups) => {
         // A host outside the pool, so it matches none of the generated URLs — no oracle
         // needed to know that. The other half of first-match: reading `rules[0]` rather
@@ -115,8 +115,8 @@ describe("resolve — properties", () => {
   // not a group they share. The second half is the one the age-gate chain turns on: reading
   // "the target is in some group" as "these two are in the same group" keeps a login hop in
   // the container it came from, which is F4's reported failure exactly.
-  it("F4: the first group naming both ends of a hop keeps it, whatever groups follow", () => {
-    fc.assert(
+  it("F4: the first group naming both ends of a hop keeps it, whatever groups follow", async () => {
+    await fc.assert(
       fc.property(arbUrl, arbUrl, arbGroups, (from, to, tail) => {
         const shared: Group = { match: [host(from), host(to)] };
         expect(resolve(aHop(from, to), { rules: [], groups: [shared, ...tail] }, deps)).toEqual({ kind: "stay" });
@@ -124,8 +124,8 @@ describe("resolve — properties", () => {
     );
   });
 
-  it("F4: a group naming only the target is not a group the two share", () => {
-    fc.assert(
+  it("F4: a group naming only the target is not a group the two share", async () => {
+    await fc.assert(
       fc.property(arbUrl, arbUrl, (from, to) => {
         // A precondition, not an oracle: same-site hops stay for a reason that has nothing
         // to do with groups, and would satisfy this vacuously.
@@ -145,8 +145,8 @@ describe("resolve — properties", () => {
   // `matchGroup`'s signature, which is not handed the rules at all, and there is nothing
   // for a property to vary.) `Temporary` is excluded because `open: Temporary` IS the
   // disposable path, where consulting the groups is the whole point.
-  it("F4/F5 independence: a rule naming a container outranks whatever the groups say", () => {
-    fc.assert(
+  it("F4/F5 independence: a rule naming a container outranks whatever the groups say", async () => {
+    await fc.assert(
       fc.property(
         arbUrl,
         arbUrl,
@@ -165,9 +165,9 @@ describe("resolve — properties", () => {
   // "…and for a fixed initiator its result is invariant under the rest of the config"
   // (TESTING.md L1) is the half the tail and the groups carry: the rule is at the head, so
   // first-match keeps it in charge, and nothing under it may reach the answer.
-  it("F6: inherit yields only stay or reopen into exactly the initiator", () => {
+  it("F6: inherit yields only stay or reopen into exactly the initiator", async () => {
     const inheritRule: Rule = { match: ["a.com"], action: { kind: "inherit" } };
-    fc.assert(fc.property(arbContainer, arbContainer, fc.array(arbRule, { maxLength: 4 }), arbGroups, (initiator, currentC, tail, groups) => {
+    await fc.assert(fc.property(arbContainer, arbContainer, fc.array(arbRule, { maxLength: 4 }), arbGroups, (initiator, currentC, tail, groups) => {
       const n = aNavigation("https://a.com/", { url: "https://b.com/", container: currentC }, initiator);
       const d = resolve(n, { rules: [inheritRule, ...tail], groups }, deps);
       if (d.kind === "reopen") {
@@ -178,8 +178,8 @@ describe("resolve — properties", () => {
     }));
   });
 
-  it("F3: continuity monotonicity on the disposable path", () => {
-    fc.assert(fc.property(arbUrl, arbUrl, arbConfig, (curUrl, tgtUrl, cfg) => {
+  it("F3: continuity monotonicity on the disposable path", async () => {
+    await fc.assert(fc.property(arbUrl, arbUrl, arbConfig, (curUrl, tgtUrl, cfg) => {
       // Force the disposable path: no rules, current is a temporary.
       const cfg2 = aConfigOf([], cfg.groups);
       const d = resolve(aNavigation(tgtUrl, { url: curUrl, container: aThrowaway }), cfg2, deps);
@@ -194,8 +194,8 @@ describe("resolve — properties", () => {
 
   // The same question asked from a named container, where only a group keeps the tab:
   // same-site is inferred rather than declared, and does not.
-  it("F3: an unmatched hop out of a named container stays exactly when a group joins the two", () => {
-    fc.assert(fc.property(arbUrl, arbUrl, arbGroups, (curUrl, tgtUrl, groups) => {
+  it("F3: an unmatched hop out of a named container stays exactly when a group joins the two", async () => {
+    await fc.assert(fc.property(arbUrl, arbUrl, arbGroups, (curUrl, tgtUrl, groups) => {
       const d = resolve(aNavigation(tgtUrl, { url: curUrl, container: theContainerNamed("Work") }), aConfigOf([], groups), deps);
       const gA = deps.matchGroup(curUrl, groups);
       if (gA !== null && gA === deps.matchGroup(tgtUrl, groups)) expect(d).toEqual({ kind: "stay" });

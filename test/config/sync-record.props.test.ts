@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   CHUNK_CHARS,
   ConfigTooLargeError,
@@ -46,8 +46,8 @@ const partKeysOf = (items: Record<string, unknown>) =>
   Object.keys(items).filter((k) => k.startsWith(PART_KEY_PREFIX));
 
 describe("the sync record — properties", () => {
-  it("decodes back to the exact text that was published, whatever the text", () => {
-    fc.assert(
+  it("decodes back to the exact text that was published, whatever the text", async () => {
+    await fc.assert(
       fc.property(arbText, arbStamp, (text, updatedAt) => {
         expect(decodeRecord(encodeRecord(text, updatedAt))).toEqual({
           state: "ok",
@@ -59,8 +59,8 @@ describe("the sync record — properties", () => {
     );
   });
 
-  it("splits into parts that rejoin exactly, none over the item limit and never none at all", () => {
-    fc.assert(
+  it("splits into parts that rejoin exactly, none over the item limit and never none at all", async () => {
+    await fc.assert(
       fc.property(arbText, (text) => {
         const parts = splitParts(text);
         expect(parts.join("")).toBe(text);
@@ -79,8 +79,8 @@ describe("the sync record — properties", () => {
   // The branch the whole module turns on. `absent` means PUSH, so reading a record that is
   // still arriving as absent publishes this machine's older config over the update in
   // flight — and the machine that sent it adopts the rollback.
-  it("reads a record missing any of its parts as incomplete, never as absent", () => {
-    fc.assert(
+  it("reads a record missing any of its parts as incomplete, never as absent", async () => {
+    await fc.assert(
       fc.property(arbBoundaryText, arbStamp, fc.array(fc.nat(), { minLength: 1 }), (text, stamp, drops) => {
         const items = encodeRecord(text, stamp);
         const parts = partKeysOf(items).length;
@@ -91,8 +91,8 @@ describe("the sync record — properties", () => {
     );
   });
 
-  it("reads a part still holding the previous config as incomplete, whatever its length", () => {
-    fc.assert(
+  it("reads a part still holding the previous config as incomplete, whatever its length", async () => {
+    await fc.assert(
       fc.property(arbText, arbText, arbStamp, fc.nat(), (oldText, newText, stamp, which) => {
         fc.pre(oldText !== newText);
         const before = encodeRecord(oldText, stamp - 1);
@@ -110,8 +110,8 @@ describe("the sync record — properties", () => {
     );
   });
 
-  it("ignores keys that are not part of the record", () => {
-    fc.assert(
+  it("ignores keys that are not part of the record", async () => {
+    await fc.assert(
       fc.property(arbShortText, arbStamp, fc.dictionary(fc.string({ maxLength: 8 }), fc.string()), (text, stamp, junk) => {
         const items = { ...junk, ...encodeRecord(text, stamp) };
         expect(decodeRecord(items)).toMatchObject({ state: "ok", text });
@@ -119,8 +119,8 @@ describe("the sync record — properties", () => {
     );
   });
 
-  it("reads a record with no meta as absent, and one it cannot read as unreadable", () => {
-    fc.assert(
+  it("reads a record with no meta as absent, and one it cannot read as unreadable", async () => {
+    await fc.assert(
       fc.property(arbShortText, arbStamp, (text, stamp) => {
         const items = encodeRecord(text, stamp);
         const { [META_KEY]: meta, ...withoutMeta } = items;
@@ -134,8 +134,8 @@ describe("the sync record — properties", () => {
     );
   });
 
-  it("names every part key the new record left behind, and none that it uses", () => {
-    fc.assert(
+  it("names every part key the new record left behind, and none that it uses", async () => {
+    await fc.assert(
       fc.property(arbBoundaryText, arbText, arbStamp, (longText, shortText, stamp) => {
         const before = encodeRecord(longText, stamp);
         const after = encodeRecord(shortText, stamp + 1);
@@ -154,12 +154,12 @@ describe("the sync record — properties", () => {
 });
 
 describe("reconciling two copies of the config — properties", () => {
-  it("does nothing about text it already has, however the stamps compare", () => {
+  it("does nothing about text it already has, however the stamps compare", async () => {
     // Load-bearing, and it is a convergence property rather than a tidiness one: without
     // the equal-text check the stamps decide, and on an equal or older remote stamp that is
     // a `push` — a write to the area every machine reconciles on. An adoption publishes
     // nothing; the push is what a converged pair would keep trading.
-    fc.assert(
+    await fc.assert(
       fc.property(arbShortText, arbStamp, arbStamp, (text, mine, theirs) => {
         const decision = reconcile({ text, updatedAt: mine }, { state: "ok", text, updatedAt: theirs, parts: 1 });
         expect(decision).toEqual({ action: "none" });
@@ -167,8 +167,8 @@ describe("reconciling two copies of the config — properties", () => {
     );
   });
 
-  it("takes the newer of two different configs, in whichever direction it is newer", () => {
-    fc.assert(
+  it("takes the newer of two different configs, in whichever direction it is newer", async () => {
+    await fc.assert(
       fc.property(arbShortText, arbShortText, arbStamp, arbStamp, (mineText, theirsText, a, b) => {
         fc.pre(mineText !== theirsText && a !== b);
         const [older, newer] = a < b ? [a, b] : [b, a];
@@ -188,8 +188,8 @@ describe("reconciling two copies of the config — properties", () => {
 
   // The normal first startup, not an edge case: a pre-existing config on each machine
   // backfills to the same PRE_SYNC_EDIT stamp.
-  it("makes exactly one of two machines publish when their stamps are equal", () => {
-    fc.assert(
+  it("makes exactly one of two machines publish when their stamps are equal", async () => {
+    await fc.assert(
       fc.property(arbShortText, arbShortText, arbStamp, (textA, textB, stamp) => {
         fc.pre(textA !== textB);
         const a = reconcile({ text: textA, updatedAt: stamp }, { state: "ok", text: textB, updatedAt: stamp, parts: 1 });
@@ -201,8 +201,8 @@ describe("reconciling two copies of the config — properties", () => {
     );
   });
 
-  it("waits rather than publishing over a record it could not fully read", () => {
-    fc.assert(
+  it("waits rather than publishing over a record it could not fully read", async () => {
+    await fc.assert(
       fc.property(
         arbShortText,
         arbStamp,
@@ -260,8 +260,8 @@ describe("two machines sharing one storage area — properties", () => {
     fc.record({ kind: fc.constant("sync" as const), machine: fc.nat({ max: 1 }), torn: fc.boolean() }),
   );
 
-  it("never lets a published config be replaced by an older one", () => {
-    fc.assert(
+  it("never lets a published config be replaced by an older one", async () => {
+    await fc.assert(
       fc.property(fc.array(arbStep, { maxLength: 40 }), arbShortText, arbShortText, (steps, seedA, seedB) => {
         // Both machines start from a pre-sync config, so both carry the same backfilled
         // stamp — the tie the reconciler has to break the same way on each of them.
@@ -292,8 +292,8 @@ describe("two machines sharing one storage area — properties", () => {
     );
   });
 
-  it("converges on one config and then stops, from any interleaving", () => {
-    fc.assert(
+  it("converges on one config and then stops, from any interleaving", async () => {
+    await fc.assert(
       fc.property(fc.array(arbStep, { maxLength: 40 }), arbShortText, arbShortText, (steps, seedA, seedB) => {
         const machines: Machine[] = [
           { text: seedA, updatedAt: 1000 },
